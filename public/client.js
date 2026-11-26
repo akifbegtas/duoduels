@@ -279,7 +279,7 @@ const isLocalDev = !isNative && (
   /^192\.168\.\d+\.\d+$/.test(window.location.hostname) ||
   /^10\.\d+\.\d+\.\d+$/.test(window.location.hostname)
 );
-const PRODUCTION_URL = 'https://duoduels-599689373205.europe-west1.run.app';
+const PRODUCTION_URL = 'https://duoduels.com';
 const SERVER_URL = isLocalDev
   ? window.location.origin
   : isNative
@@ -287,8 +287,10 @@ const SERVER_URL = isLocalDev
     : (
         window.location.hostname === 'duoduels.com' ||
         window.location.hostname === 'www.duoduels.com' ||
+        window.location.hostname.endsWith('.vercel.app') ||
         window.location.hostname.endsWith('.run.app') ||
-        window.location.hostname.endsWith('.onrender.com')
+        window.location.hostname.endsWith('.onrender.com') ||
+        window.location.hostname.endsWith('.up.railway.app')
       )
       ? window.location.origin
       : PRODUCTION_URL;
@@ -382,7 +384,8 @@ function connectSocket() {
     reconnectionDelayMax: 3500,
     randomizationFactor: 0.3,
     timeout: 15000,
-    transports: ['websocket', 'polling'],
+    transports: ['polling', 'websocket'],
+    rememberUpgrade: true,
   });
   window.socket = socket;
 

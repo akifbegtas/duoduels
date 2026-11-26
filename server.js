@@ -98,7 +98,7 @@ function isAllowedOrigin(origin) {
   if (/^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(lower)) return true;
   if (/^(capacitor|duoduels|ionic):\/\//.test(lower)) return true;
   if (/^https:\/\/([a-z0-9-]+\.)?duoduels\.com$/.test(lower)) return true;
-  if (/^https:\/\/duoduels[a-z0-9-]*(\.[a-z0-9-]+)*\.(run\.app|onrender\.com)$/.test(lower)) return true;
+  if (/^https:\/\/duoduels[a-z0-9-]*(\.[a-z0-9-]+)*\.(run\.app|onrender\.com|vercel\.app|up\.railway\.app)$/.test(lower)) return true;
   return false;
 }
 
@@ -137,7 +137,7 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "font-src 'self' data: https://fonts.gstatic.com; " +
       "img-src 'self' data: blob: https://*.googlesyndication.com https://*.doubleclick.net; " +
-      "connect-src 'self' https://duoduels.com https://*.duoduels.com wss://duoduels.com wss://*.duoduels.com https://*.run.app wss://*.run.app https://*.onrender.com wss://*.onrender.com http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* https://*.googlesyndication.com https://*.doubleclick.net; " +
+      "connect-src 'self' https://duoduels.com https://*.duoduels.com wss://duoduels.com wss://*.duoduels.com https://*.run.app wss://*.run.app https://*.onrender.com wss://*.onrender.com https://*.vercel.app wss://*.vercel.app https://*.up.railway.app wss://*.up.railway.app http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* https://*.googlesyndication.com https://*.doubleclick.net; " +
       "frame-src 'self' https://*.googlesyndication.com https://*.doubleclick.net;"
   );
   next();
@@ -5461,8 +5461,8 @@ process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
 const PORT = process.env.PORT || 3000;
-if (require.main === module) {
+if (process.env.DUODUELS_TEST === "1") {
+  module.exports = { app, server, io, rooms, playerSockets };
+} else {
   server.listen(PORT, () => console.log(`Sunucu ${PORT} portunda!`));
 }
-
-module.exports = { app, server, io, rooms, playerSockets };
