@@ -23,8 +23,13 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 
-  <link rel="stylesheet" href="style.css?v=44" />
-  <script src="translations.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=45" />
+  <script src="translations.js?v=3"></script>
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("https://cdn.jsdelivr.net/npm/@oddbird/popover-polyfill@0.6.0/dist/popover.min.js").catch(() => {});
+    }
+  </script>
   <script>
     // Platform detection: capacitor:// = iOS native, content:// or file:// = Android native
     // Also handles custom scheme (e.g., 'DuoDuels://localhost') via window.Capacitor
@@ -74,7 +79,11 @@
       <div class="orb orb-4"></div>
     </div>
   </div>
-  <div id="connection-status" class="connection-status" style="display:none"></div>
+  <div id="connection-status" class="connection-status" role="alert" style="display:none"></div>
+  <div id="live-net-badge" class="live-net-badge" style="display:none" aria-hidden="true"></div>
+  <p id="sr-live-context" class="inclusively-hidden" style="display:none">Oyun bildirimleri</p>
+  <div id="sr-live-announcer" class="inclusively-hidden" aria-live="assertive"></div>
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
   <!-- Animasyonlu Splash Screen -->
   <div id="app-splash" class="splash-screen-bg">
     <img src="logoduoduels.png" alt="DuoDuels" class="splash-logo" />
@@ -448,6 +457,11 @@
                   <h3>Resim Çiz</h3>
                   <p>Çiz, tahmin et, puan topla!</p>
                 </div>
+                <div class="game-card" id="card-tabu-duo" onclick="selectGame('tabu')">
+                  <div class="game-card-icon">🚫</div>
+                  <h3>Tabu</h3>
+                  <p>Yasaklı kelime kullanmadan anlat!</p>
+                </div>
                 <div class="game-card" id="card-sayiTahmin-duo" onclick="selectGame('sayiTahmin')">
                   <div class="game-card-icon">🔢</div>
                   <h3>Sayı Tahmin</h3>
@@ -477,30 +491,25 @@
                 </select>
               </div>
               <div class="game-cards">
-                <div class="game-card" id="card-telepati-tek" onclick="selectGame('telepati')">
-                  <div class="game-card-icon">🧠</div>
-                  <h3>Telepati</h3>
-                  <p>Aynı kelimeyi yazmaya çalışın!</p>
-                </div>
-                <div class="game-card" id="card-isimSehir-tek" onclick="selectGame('isimSehir')">
-                  <div class="game-card-icon">🔤</div>
-                  <h3>İsim Şehir</h3>
-                  <p>Harf gelir, kategori gelir, eşleşin!</p>
-                </div>
                 <div class="game-card" id="card-pictionary-tek" onclick="selectGame('pictionary')">
                   <div class="game-card-icon">🎨</div>
                   <h3>Resim Çiz</h3>
                   <p>Çiz, tahmin et, puan topla!</p>
                 </div>
-                <div class="game-card" id="card-sayiTahmin-tek" onclick="selectGame('sayiTahmin')">
-                  <div class="game-card-icon">🔢</div>
-                  <h3>Sayı Tahmin</h3>
-                  <p>4 haneli sayıyı tahmin et!</p>
-                </div>
                 <div class="game-card" id="card-imposter-tek" onclick="selectGame('imposter')">
                   <div class="game-card-icon">🕵️</div>
                   <h3>Imposter</h3>
                   <p>Aranızdaki yabancıyı bul!</p>
+                </div>
+                <div class="game-card" id="card-bilBakalim-tek" onclick="selectGame('bilBakalim')">
+                  <div class="game-card-icon">🎯</div>
+                  <h3>Bil Bakalım</h3>
+                  <p>En yakın tahmini yapan kazanır!</p>
+                </div>
+                <div class="game-card" id="card-bilBakalim-tek" onclick="selectGame('bilBakalim')">
+                  <div class="game-card-icon">🎯</div>
+                  <h3>Bil Bakalım</h3>
+                  <p>En yakın tahmini yapan kazanır!</p>
                 </div>
               </div>
             </div>
@@ -799,7 +808,7 @@
         </button>
         <button id="tabu-btn-wrong" class="tabu-action-btn tabu-wrong-btn" onclick="sendTabuWrong()">
           <span class="tabu-action-icon">✗</span>
-          <span class="tabu-action-label">Yanlış</span>
+          <span class="tabu-action-label">Tabu (-1)</span>
         </button>
       </div>
 
@@ -813,6 +822,7 @@
       <div id="turn-info-bar" class="turn-info">
         Sıradaki Çift Yarışıyor...
       </div>
+      <div id="telepati-topic-banner" class="telepati-topic-banner hidden"></div>
 
       <div class="game-split-container">
         <div id="left-panel" class="game-panel">
@@ -875,6 +885,11 @@
       <!-- Tahmin Alanı -->
       <div id="st-guess-area" class="st-guess-area hidden">
         <div id="st-target-label" class="st-target-label"></div>
+        <div class="st-legend-row">
+          <span class="st-legend-chip"><span class="st-legend-dot green"></span>Doğru Yer</span>
+          <span class="st-legend-chip"><span class="st-legend-dot yellow"></span>Yanlış Yer</span>
+          <span class="st-legend-chip"><span class="st-legend-dot gray"></span>Yok</span>
+        </div>
         <div class="st-input-row">
           <input type="tel" id="st-guess-input" placeholder="Tahmin gir..." maxlength="4" autocomplete="off"
             class="st-big-input" />
@@ -1042,8 +1057,8 @@
   </div>
 
   <script src="socket.io.min.js"></script>
-  <script src="auth.js?v=10"></script>
-  <script src="client.js?v=42"></script>
+  <script src="auth.js?v=11"></script>
+  <script src="client.js?v=45"></script>
   <script>
     // Capacitor plugin'lerini başlat (native ortamda)
     if (window.Capacitor && window.Capacitor.isNativePlatform()) {
