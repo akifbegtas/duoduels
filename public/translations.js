@@ -401,6 +401,63 @@ const TRANSLATIONS = {
     ach_streak_10:         "10'lu Seri",
     ach_all_games:         "Hepsini Oynadı",
     ach_friend_1:          "İlk Arkadaş",
+    // New Games & Interactivity
+    game_emoji_tahmin:     "Emoji Tahmin",
+    game_duello:           "Hızlı Düello",
+    game_ikilem:           "Kim Daha Çok?",
+    desc_emoji_tahmin:     "Emojilerden gizli cevabı en hızlı çöz!",
+    desc_duello:           "4 şıklı bilgi arenası + jokerler!",
+    desc_ikilem:           "Aynı kişiyi seçin, uyum yakalayın!",
+    desc_ikilem_tek:       "Grupta kime daha çok uyuyor? Oy ver!",
+    badge_new:             "YENİ",
+    settings_motion_label: "Canlı arkaplan animasyonu",
+    htp_telepati:          "Partnerinle aynı anda aynı kelimeyi yazıp zihin uyumu yakala!",
+    htp_ikilem:            "Eğlenceli sorularda aynı kişiyi seçin, uyum yüzdenizi zirveye taşıyın!",
+    htp_sayi_tahmin:       "Rakibinin gizli sayısını renk ipuçlarıyla ondan önce çöz!",
+    htp_imposter:          "Kelime ipuçlarından aranızdaki gizli yabancıyı oylamayla yakalayın!",
+    htp_bil_bakalim:       "Sayısal sorulara doğru cevaba en yakın tahmini yapan puanı kapar!",
+    quick_chat_title:      "Hızlı Laf At ⚡",
+    taunt_hurry:           "Hadi ama! ⏳",
+    taunt_easy:            "Çok kolaydı 😎",
+    taunt_epic:            "Efsane hamle! 🔥",
+    taunt_lucky:           "Şanslıydın! 🍀",
+    taunt_sync:            "Aynı düşündük! 🧠",
+    taunt_oops:            "Eyvah! 😱",
+    taunt_ready:           "Hazırım! 🚀",
+    taunt_rematch:         "Bir el daha! 🔄",
+    lobby_ready_btn:       "Hazırım",
+    lobby_ready_done:      "Hazır!",
+    lobby_ready_short:     "HAZIR",
+    lobby_nudge_btn:       "Dürt",
+    toast_player_ready:    "hazır! 🚀",
+    toast_nudged:          "odayı dürttü: Hadi başlayalım!",
+    toast_rematch_started: "rövanşı başlattı!",
+    toast_wants_rematch:   "rövanş istiyor!",
+    btn_rematch_now:       "Hemen Rövanş",
+    emoji_starting:        "Emoji Tahmin Başlıyor!",
+    emoji_solve_prompt:    "Emojileri çöz!",
+    emoji_solved_wait:     "Bildin! Diğerleri bekleniyor...",
+    emoji_hint_btn:        "İpucu",
+    emoji_ph_guess:        "Emojiler ne anlatıyor?",
+    emoji_cat_movie:       "🎬 Sinema & Dizi",
+    emoji_cat_music:       "🎵 Müzik",
+    emoji_cat_place:       "🌍 Ülke & Şehir",
+    emoji_cat_food:        "🍕 Yemek & Lezzet",
+    emoji_cat_idiom:       "💬 Deyim & İfade",
+    emoji_cat_life:        "✨ Günlük Yaşam",
+    duel_starting:         "Hızlı Düello Başlıyor!",
+    duel_joker_fifty:      "%50 Ele",
+    duel_joker_double:     "2x Risk",
+    duel_activated_2x:     "2x RİSK açtı!",
+    duel_cat_gen:          "🌍 Genel Kültür",
+    duel_cat_sci:          "🔬 Bilim & Uzay",
+    duel_cat_geo:          "🗺️ Coğrafya",
+    duel_cat_sport:        "⚽ Spor",
+    duel_cat_pop:          "🎬 Kültür & Sanat",
+    ikilem_starting:       "Kim Daha Çok? Başlıyor!",
+    ikilem_compat:         "Uyum",
+    ikilem_full_sync:      "TAM UYUM!",
+    ikilem_split:          "Farklı Seçim!",
   },
   en: {
     // Auth
@@ -801,6 +858,63 @@ const TRANSLATIONS = {
     ach_streak_10:         "10-Win Streak",
     ach_all_games:         "Played All Games",
     ach_friend_1:          "First Friend",
+    // New Games & Interactivity
+    game_emoji_tahmin:     "Emoji Guess",
+    game_duello:           "Quiz Duel",
+    game_ikilem:           "Who's More Likely?",
+    desc_emoji_tahmin:     "Decode the secret phrase from emojis fastest!",
+    desc_duello:           "4-choice trivia arena + power-up jokers!",
+    desc_ikilem:           "Pick the same person & boost compatibility!",
+    desc_ikilem_tek:       "Vote who fits best in the group!",
+    badge_new:             "NEW",
+    settings_motion_label: "Animated background",
+    htp_telepati:          "Type the exact same word at the same time as your partner!",
+    htp_ikilem:            "Pick the same person on fun prompts to boost your compatibility!",
+    htp_sayi_tahmin:       "Crack your opponent's secret number first using color clues!",
+    htp_imposter:          "Spot the hidden imposter among you from word clues and vote!",
+    htp_bil_bakalim:       "Guess closest to the real number to win the point!",
+    quick_chat_title:      "Quick Chat ⚡",
+    taunt_hurry:           "Hurry up! ⏳",
+    taunt_easy:            "Too easy 😎",
+    taunt_epic:            "Epic move! 🔥",
+    taunt_lucky:           "Pure luck! 🍀",
+    taunt_sync:            "Same mind! 🧠",
+    taunt_oops:            "Uh oh! 😱",
+    taunt_ready:           "I'm ready! 🚀",
+    taunt_rematch:         "One more round! 🔄",
+    lobby_ready_btn:       "Ready",
+    lobby_ready_done:      "Ready!",
+    lobby_ready_short:     "READY",
+    lobby_nudge_btn:       "Nudge",
+    toast_player_ready:    "is ready! 🚀",
+    toast_nudged:          "nudged the room: Let's go!",
+    toast_rematch_started: "started a rematch!",
+    toast_wants_rematch:   "wants a rematch!",
+    btn_rematch_now:       "Instant Rematch",
+    emoji_starting:        "Emoji Guess Starting!",
+    emoji_solve_prompt:    "Decode the emojis!",
+    emoji_solved_wait:     "Solved! Waiting for others...",
+    emoji_hint_btn:        "Hint",
+    emoji_ph_guess:        "What do the emojis mean?",
+    emoji_cat_movie:       "🎬 Movies & Shows",
+    emoji_cat_music:       "🎵 Music",
+    emoji_cat_place:       "🌍 Places",
+    emoji_cat_food:        "🍕 Food & Taste",
+    emoji_cat_idiom:       "💬 Idioms",
+    emoji_cat_life:        "✨ Everyday Life",
+    duel_starting:         "Quiz Duel Starting!",
+    duel_joker_fifty:      "50:50",
+    duel_joker_double:     "2x Risk",
+    duel_activated_2x:     "activated 2x RISK!",
+    duel_cat_gen:          "🌍 General Knowledge",
+    duel_cat_sci:          "🔬 Science & Space",
+    duel_cat_geo:          "🗺️ Geography",
+    duel_cat_sport:        "⚽ Sports",
+    duel_cat_pop:          "🎬 Pop Culture",
+    ikilem_starting:       "Who's More Likely Starting!",
+    ikilem_compat:         "Sync",
+    ikilem_full_sync:      "PERFECT SYNC!",
+    ikilem_split:          "Different Picks!",
   },
   ar: {
     // Auth
@@ -1201,6 +1315,63 @@ const TRANSLATIONS = {
     ach_streak_10:         "سلسلة 10",
     ach_all_games:         "لعب الكل",
     ach_friend_1:          "أول صديق",
+    // New Games & Interactivity
+    game_emoji_tahmin:     "تخمين الإيموجي",
+    game_duello:           "مبارزة سريعة",
+    game_ikilem:           "من الأكثر؟",
+    desc_emoji_tahmin:     "حل اللغز من الرموز التعبيرية بأسرع وقت!",
+    desc_duello:           "مواجهة معلومات من 4 خيارات مع مساعدات!",
+    desc_ikilem:           "اختارا نفس الشخص وارفعا نسبة التوافق!",
+    desc_ikilem_tek:       "صوّت لمن ينطبق عليه السؤال أكثر!",
+    badge_new:             "جديد",
+    settings_motion_label: "خلفية متحركة",
+    htp_telepati:          "اكتب نفس الكلمة في نفس اللحظة مع شريكك!",
+    htp_ikilem:            "اختارا نفس الشخص في الأسئلة الممتعة لرفع نسبة التوافق!",
+    htp_sayi_tahmin:       "اكشف الرقم السري لخصمك أولاً باستخدام تلميحات الألوان!",
+    htp_imposter:          "اكتشف المحتال المخفي بينكم من التلميحات وصوّت!",
+    htp_bil_bakalim:       "صاحب أقرب تخمين للرقم الصحيح يكسب النقطة!",
+    quick_chat_title:      "رسائل سريعة ⚡",
+    taunt_hurry:           "هيا أسرع! ⏳",
+    taunt_easy:            "سهلة جداً 😎",
+    taunt_epic:            "حركة أسطورية! 🔥",
+    taunt_lucky:           "حظ فقط! 🍀",
+    taunt_sync:            "نفس التفكير! 🧠",
+    taunt_oops:            "يا ساتر! 😱",
+    taunt_ready:           "أنا جاهز! 🚀",
+    taunt_rematch:         "جولة أخرى! 🔄",
+    lobby_ready_btn:       "جاهز",
+    lobby_ready_done:      "جاهز!",
+    lobby_ready_short:     "جاهز",
+    lobby_nudge_btn:       "تنبيه",
+    toast_player_ready:    "جاهز! 🚀",
+    toast_nudged:          "أرسل تنبيهاً للغرفة: هيا نبدأ!",
+    toast_rematch_started: "بدأ جولة إعادة!",
+    toast_wants_rematch:   "يريد جولة إعادة!",
+    btn_rematch_now:       "إعادة فوراً",
+    emoji_starting:        "بدأت لعبة تخمين الإيموجي!",
+    emoji_solve_prompt:    "حل الرموز التعبيرية!",
+    emoji_solved_wait:     "أحسنت! بانتظار الآخرين...",
+    emoji_hint_btn:        "تلميح",
+    emoji_ph_guess:        "ماذا تعني هذه الرموز؟",
+    emoji_cat_movie:       "🎬 أفلام ومسلسلات",
+    emoji_cat_music:       "🎵 موسيقى",
+    emoji_cat_place:       "🌍 دول ومدن",
+    emoji_cat_food:        "🍕 طعام",
+    emoji_cat_idiom:       "💬 أمثال وتعبيرات",
+    emoji_cat_life:        "✨ حياة يومية",
+    duel_starting:         "بدأت المبارزة السريعة!",
+    duel_joker_fifty:      "حذف 50%",
+    duel_joker_double:     "مخاطرة 2x",
+    duel_activated_2x:     "فعّل مخاطرة 2x!",
+    duel_cat_gen:          "🌍 ثقافة عامة",
+    duel_cat_sci:          "🔬 علوم وفضاء",
+    duel_cat_geo:          "🗺️ جغرافيا",
+    duel_cat_sport:        "⚽ رياضة",
+    duel_cat_pop:          "🎬 ثقافة وفن",
+    ikilem_starting:       "بدأت لعبة من الأكثر؟",
+    ikilem_compat:         "التوافق",
+    ikilem_full_sync:      "توافق تام!",
+    ikilem_split:          "اختيار مختلف!",
   }
 };
 
@@ -1294,10 +1465,46 @@ function applyTranslations() {
   // Achievements
   _setText('stats-ach-title',      t('stats_ach_title'));
 
-  // Sound settings
+  // Sound & Motion settings
   _setText('settings-sound-sec',   t('settings_sound'));
   _setText('settings-sound-label', t('settings_sound_label'));
   _setText('settings-haptics-label', t('settings_haptics_label'));
+  _setText('settings-motion-label', t('settings_motion_label'));
+
+  // How-to-Play extended items & Quick Chat & New Game Static Labels
+  _setText('htp-name-telepati', t('game_telepati'));
+  _setText('htp-desc-telepati', t('htp_telepati'));
+  _setText('htp-name-emoji',    t('game_emoji_tahmin') + ' ✨');
+  _setText('htp-name-duello',   t('game_duello') + ' ✨');
+  _setText('htp-name-ikilem',   t('game_ikilem') + ' ✨');
+  _setText('htp-desc-ikilem',   t('htp_ikilem'));
+  _setText('htp-name-is',       t('game_isim_sehir'));
+  _setText('htp-name-tabu',     t('game_tabu'));
+  _setText('htp-name-pic',      t('game_pictionary'));
+  _setText('htp-name-st',       t('game_sayi_tahmin'));
+  _setText('htp-desc-st',       t('htp_sayi_tahmin'));
+  _setText('htp-name-imp',      t('game_imposter'));
+  _setText('htp-desc-imp',      t('htp_imposter'));
+  _setText('htp-name-bb',       t('game_bil_bakalim'));
+  _setText('htp-desc-bb',       t('htp_bil_bakalim'));
+  _setText('quick-chat-title',  t('quick_chat_title'));
+  _setText('emoji-hint-btn-label', t('emoji_hint_btn'));
+  _setAttr('emoji-guess-input', 'placeholder', t('emoji_ph_guess'));
+  _setText('duel-joker-fifty-label', t('duel_joker_fifty'));
+  _setText('duel-joker-double-label', t('duel_joker_double'));
+  _setText('btn-nudge', '🔔 ' + t('lobby_nudge_btn'));
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const k = el.getAttribute('data-i18n');
+    if (k) el.textContent = t(k);
+  });
+  document.querySelectorAll('.game-card-badge').forEach((el) => {
+    el.textContent = t('badge_new');
+  });
+  document.querySelectorAll('.quick-chat-chip[data-qckey]').forEach((el) => {
+    const k = el.getAttribute('data-qckey');
+    if (k) el.textContent = t(k);
+  });
 
   // Leaderboard screen
   _setText('leaderboard-title',    t('lb_title'));

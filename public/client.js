@@ -84,6 +84,46 @@ const SoundManager = (() => {
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
           osc.start(now); osc.stop(now + 0.2);
           break;
+        case 'lock':
+          osc.type = 'triangle'; osc.frequency.value = 540;
+          gain.gain.setValueAtTime(0.16, now);
+          osc.frequency.setValueAtTime(720, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+          break;
+        case 'powerup':
+          osc.type = 'sine'; osc.frequency.value = 480;
+          gain.gain.setValueAtTime(0.18, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+          break;
+        case 'streak':
+          osc.type = 'triangle'; osc.frequency.value = 587;
+          gain.gain.setValueAtTime(0.2, now);
+          osc.frequency.setValueAtTime(784, now + 0.09);
+          osc.frequency.setValueAtTime(988, now + 0.18);
+          osc.frequency.setValueAtTime(1175, now + 0.27);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
+          break;
+        case 'nudge':
+          osc.type = 'sine'; osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.18, now);
+          osc.frequency.setValueAtTime(660, now + 0.08);
+          osc.frequency.setValueAtTime(990, now + 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+          break;
+        case 'match':
+          osc.type = 'sine'; osc.frequency.value = 523;
+          gain.gain.setValueAtTime(0.22, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          osc.frequency.setValueAtTime(784, now + 0.16);
+          osc.frequency.setValueAtTime(1047, now + 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
+          break;
         default:
           osc.stop(now);
       }
@@ -156,8 +196,8 @@ function announceStatus(message) {
 
 function isModalDialogOpen() {
   if (document.body.classList.contains('swal2-shown')) return true;
-  const htp = document.getElementById('how-to-play-overlay');
-  if (htp && htp.style.display && htp.style.display !== 'none') return true;
+  const htpDlg = document.getElementById('how-to-play-dialog');
+  if (htpDlg && htpDlg.open) return true;
   const qr = document.getElementById('qr-scanner-modal');
   if (qr) return true;
   return false;
@@ -452,6 +492,8 @@ let _bbPairs = [];
 let _bbAnswered = false;
 let _bbTimerInterval = null;
 let _bbHeadToHead = false;
+let _duelTimerInterval = null;
+let _myLobbyReady = false;
 
 // --- EKRANLAR ---
 const screens = {
@@ -469,34 +511,70 @@ const screens = {
   imposter: document.getElementById('imposter-screen'),
   sayiTahmin: document.getElementById('sayiTahmin-screen'),
   bilBakalim: document.getElementById('bilBakalim-screen'),
+  emojiTahmin: document.getElementById('emojiTahmin-screen'),
+  duello: document.getElementById('duello-screen'),
+  ikilem: document.getElementById('ikilem-screen'),
 };
 
+function _routeScreenFocus(screenEl) {
+  if (!screenEl) return;
+  const active = document.activeElement;
+  if (active && screenEl.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'BUTTON' || active.tagName === 'SELECT')) {
+    return;
+  }
+  const heading = screenEl.querySelector('h1, h2, .turn-info, .duel-question-text, .ikilem-question-text') || screenEl;
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+  try { heading.focus({ preventScroll: true }); } catch (e) {}
+}
+
 function showScreen(name) {
-  Object.values(screens).forEach((s) => { if (s) s.classList.remove('active'); });
-  if (screens[name]) screens[name].classList.add('active');
-  const gameScreens = ['game', 'isimSehir', 'pictionary', 'tabu', 'imposter', 'sayiTahmin', 'bilBakalim'];
-  if (gameScreens.includes(name)) {
-    document.body.classList.add('game-active');
-  } else {
-    document.body.classList.remove('game-active');
-  }
-  const authNav = document.getElementById('auth-navbar');
-  const mainHeader = document.getElementById('main-header');
-  const headerScreens = ['lobby', 'gameSelect', 'gameSettings', 'game', 'isimSehir', 'pictionary', 'tabu', 'imposter', 'sayiTahmin', 'bilBakalim', 'waiting', 'passplaySetup'];
-  if (authNav) authNav.style.display = (name === 'profileSetup') ? 'flex' : 'none';
-  if (mainHeader) mainHeader.style.display = headerScreens.includes(name) ? '' : 'none';
-  const animTitle = document.getElementById('auth-title-animated');
-  if (animTitle) {
-    if (name === 'auth') {
-      animTitle.style.removeProperty('display');
-      animTitle.style.removeProperty('visibility');
+  const targetEl = screens[name];
+  const alreadyActive = targetEl && targetEl.classList.contains('active');
+
+  const applyDomUpdate = () => {
+    Object.values(screens).forEach((s) => { if (s) s.classList.remove('active'); });
+    if (targetEl) targetEl.classList.add('active');
+    const gameScreens = ['game', 'isimSehir', 'pictionary', 'tabu', 'imposter', 'sayiTahmin', 'bilBakalim', 'emojiTahmin', 'duello', 'ikilem'];
+    if (gameScreens.includes(name)) {
+      document.body.classList.add('game-active');
     } else {
-      animTitle.style.setProperty('display', 'none', 'important');
-      animTitle.style.setProperty('visibility', 'hidden', 'important');
+      document.body.classList.remove('game-active');
     }
+    const authNav = document.getElementById('auth-navbar');
+    const mainHeader = document.getElementById('main-header');
+    const headerScreens = ['lobby', 'gameSelect', 'gameSettings', 'game', 'isimSehir', 'pictionary', 'tabu', 'imposter', 'sayiTahmin', 'bilBakalim', 'emojiTahmin', 'duello', 'ikilem', 'waiting', 'passplaySetup'];
+    if (authNav) authNav.style.display = (name === 'profileSetup') ? 'flex' : 'none';
+    if (mainHeader) mainHeader.style.display = headerScreens.includes(name) ? '' : 'none';
+    const animTitle = document.getElementById('auth-title-animated');
+    if (animTitle) {
+      if (name === 'auth') {
+        animTitle.style.removeProperty('display');
+        animTitle.style.removeProperty('visibility');
+      } else {
+        animTitle.style.setProperty('display', 'none', 'important');
+        animTitle.style.setProperty('visibility', 'hidden', 'important');
+      }
+    }
+    updateReactionButton();
+    updateNetBadge(null, socket && socket.connected ? 'online' : 'offline');
+  };
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || prefersReducedMotion || alreadyActive) {
+    applyDomUpdate();
+    _routeScreenFocus(targetEl);
+    return;
   }
-  updateReactionButton();
-  updateNetBadge(null, socket && socket.connected ? 'online' : 'offline');
+
+  try {
+    const transition = document.startViewTransition(() => applyDomUpdate());
+    transition.finished.finally(() => {
+      _routeScreenFocus(targetEl);
+    });
+  } catch (e) {
+    applyDomUpdate();
+    _routeScreenFocus(targetEl);
+  }
 }
 
 // --- TEMA DEĞİŞTİRME ---
@@ -567,6 +645,26 @@ document.addEventListener('DOMContentLoaded', () => {
   if (codeInp) {
     codeInp.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') joinRoom();
+    });
+  }
+
+  // Interactive Header Heart Burst Easter Egg
+  const heartEl = document.getElementById('interactive-heart');
+  if (heartEl) {
+    heartEl.style.cursor = 'pointer';
+    heartEl.addEventListener('click', () => {
+      SoundManager.play('match');
+      SoundManager.haptic('light');
+      heartEl.classList.remove('heart-pop');
+      void heartEl.offsetWidth;
+      heartEl.classList.add('heart-pop');
+      const burstSet = ['💖', '✨', '💘', '⚡', '🫶'];
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => showReactionBubble(burstSet[i % burstSet.length], ''), i * 90);
+      }
+      if (socket && currentRoom) {
+        socket.emit('sendReaction', { roomId: currentRoom, emoji: '❤️' });
+      }
     });
   }
 });
@@ -645,6 +743,7 @@ function selectPassPlayGame(gameType) {
   const _myIdForPP = typeof getMyPlayerId === 'function' ? getMyPlayerId() : (socket && socket.userId ? socket.userId : '');
   passPlayP2Id = 'passplay_' + _myIdForPP;
 
+  const defaultTimes = { tabu: 60, emojiTahmin: 25, duello: 18, ikilem: 20 };
   const data = {
     username: p1Name,
     gender: p1Gender,
@@ -652,7 +751,7 @@ function selectPassPlayGame(gameType) {
     gameMode: 'duo',
     coupleCount: 1,
     roundCount: rounds,
-    roundTime: gameType === 'tabu' ? 60 : 30,
+    roundTime: defaultTimes[gameType] || 30,
     passPlay: true,
     p2Username: p2Name,
     p2Gender: p2Gender,
@@ -756,13 +855,15 @@ function selectMode(mode) {
 function selectGame(type) {
   if (!pendingRoomData) return;
 
-  if (selectedMode === 'tek' && type !== 'pictionary' && type !== 'imposter' && type !== 'bilBakalim') {
+  const tekAllowed = ['pictionary', 'imposter', 'bilBakalim', 'emojiTahmin', 'duello', 'ikilem'];
+  if (selectedMode === 'tek' && !tekAllowed.includes(type)) {
     Swal.fire({ title: t('warning'), text: t('err_tek_pictionary'), icon: 'warning' });
     return;
   }
 
-  if (selectedMode === 'team' && type !== 'tabu') {
-    Swal.fire({ title: t('warning'), text: 'Takım modu sadece Tabu içindir!', icon: 'warning' });
+  const teamAllowed = ['tabu', 'emojiTahmin', 'duello'];
+  if (selectedMode === 'team' && !teamAllowed.includes(type)) {
+    Swal.fire({ title: t('warning'), text: t('err_tek_pictionary'), icon: 'warning' });
     return;
   }
 
@@ -829,14 +930,18 @@ function selectGame(type) {
     imposter: t('game_imposter'),
     sayiTahmin: t('game_sayi_tahmin'),
     bilBakalim: t('game_bil_bakalim'),
+    emojiTahmin: t('game_emoji_tahmin'),
+    duello: t('game_duello'),
+    ikilem: t('game_ikilem'),
   };
-  document.getElementById('settings-game-title').innerText = names[type] + t('game_settings');
+  document.getElementById('settings-game-title').innerText = (names[type] || type) + t('game_settings');
 
   const timeInput = document.getElementById('roundTimeInput');
   const timeLabel = timeInput.parentElement;
   document.getElementById('digitCountRow').style.display = 'none';
   document.getElementById('targetScoreRow').style.display = 'none';
-  const roundCountRow = document.getElementById('roundCountInput').closest('.half-input');
+  const roundCountInput = document.getElementById('roundCountInput');
+  const roundCountRow = roundCountInput.closest('.half-input');
   if (roundCountRow) roundCountRow.style.display = '';
 
   if (type === 'pictionary') {
@@ -860,6 +965,18 @@ function selectGame(type) {
     timeLabel.style.display = '';
     timeInput.value = 20;
     document.getElementById('targetScoreRow').style.display = '';
+  } else if (type === 'emojiTahmin') {
+    timeLabel.style.display = '';
+    timeInput.value = 25;
+    roundCountInput.value = 6;
+  } else if (type === 'duello') {
+    timeLabel.style.display = '';
+    timeInput.value = 15;
+    roundCountInput.value = 7;
+  } else if (type === 'ikilem') {
+    timeLabel.style.display = '';
+    timeInput.value = 20;
+    roundCountInput.value = 7;
   } else {
     timeLabel.style.display = '';
     timeInput.value = 10;
@@ -977,6 +1094,7 @@ async function leaveCurrentRoom() {
 function goToMainMenu() {
   clearInterval(timerInterval);
   if (_bbTimerInterval) { clearInterval(_bbTimerInterval); _bbTimerInterval = null; }
+  if (_duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; }
   leaveCurrentRoom();
   currentRoom = null;
   sessionStorage.removeItem('duoduels_room');
@@ -1757,6 +1875,14 @@ function ensureGameInputListeners() {
     }
     _listenersAttached.bbAnswerInput = true;
   }
+  if (!_listenersAttached.emojiGuessInput) {
+    const eInp = document.getElementById('emoji-guess-input');
+    if (eInp) {
+      eInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendEmojiGuess(); });
+      eInp.addEventListener('input', () => emitPlayerActivity('typing'));
+    }
+    _listenersAttached.emojiGuessInput = true;
+  }
 }
 
 // --- FULL MID-GAME STATE RESTORATION (roomStateSync) ---
@@ -1790,6 +1916,9 @@ function applyRoomStateSync(data) {
     imposter: 'imposter',
     sayiTahmin: 'sayiTahmin',
     bilBakalim: 'bilBakalim',
+    emojiTahmin: 'emojiTahmin',
+    duello: 'duello',
+    ikilem: 'ikilem',
   };
   const screenName = screenMap[data.gameType];
   if (screenName) showScreen(screenName);
@@ -2178,6 +2307,72 @@ function applyRoomStateSync(data) {
       }
     }
   }
+
+  // 8) EMOJİ TAHMİN SYNC
+  if (data.gameType === 'emojiTahmin' && data.emojiTahmin) {
+    const em = data.emojiTahmin;
+    amIPlaying = !!em.canPlay;
+    if (passPlayActive) _ppCurrentPlayer = em.subTurn || 'p1';
+    document.getElementById('emoji-round-display').innerText = `${t('round_label')} ${data.currentRound} / ${data.roundCount}`;
+    document.getElementById('emoji-stage').innerText = em.emojis || '❓';
+    document.getElementById('emoji-category-badge').innerText = t(em.catKey || 'emoji_cat_life');
+    document.getElementById('emoji-word-hint').innerText = em.wordHint || '';
+    _updateEmojiBoostBtn(em.boostsLeft != null ? em.boostsLeft : 0, !em.canPlay || !!em.alreadySolved);
+    const inp = document.getElementById('emoji-guess-input');
+    const btn = document.getElementById('emoji-guess-btn');
+    if (inp) inp.disabled = !em.canPlay || !!em.alreadySolved;
+    if (btn) btn.disabled = !em.canPlay || !!em.alreadySolved;
+    const infoEl = document.getElementById('emoji-turn-info');
+    if (infoEl) {
+      infoEl.innerText = em.alreadySolved
+        ? '✅ ' + t('emoji_solved_wait')
+        : em.canPlay
+          ? '⚡ ' + t('emoji_solve_prompt')
+          : t('imp_watching');
+    }
+    if (data.phaseEndsAt) {
+      startTimer(data.roundTime || 25, 'emoji-timer', data.phaseEndsAt, data.serverNow);
+    }
+  }
+
+  // 9) HIZLI DÜELLO SYNC
+  if (data.gameType === 'duello' && data.duello) {
+    const dl = data.duello;
+    amIPlaying = !!dl.canPlay;
+    document.getElementById('duel-round-badge').innerText = `${t('bb_question_no')} ${dl.questionNo} / ${dl.totalRounds}`;
+    document.getElementById('duel-category-badge').innerText = t(dl.catKey || 'duel_cat_gen');
+    document.getElementById('duel-question-text').innerText = dl.question || '';
+    _updateDuelloStreakBadge(dl.streak || 0);
+    _updateDuelloJokerButtons(dl.jokers || { fifty: false, double: false }, !!dl.doubleActive, dl.myChoice !== null || !dl.canPlay);
+    _renderDuelloOptions(dl.options || [], dl.myChoice, dl.hiddenIndices || [], !dl.canPlay);
+    if (dl.lastResult) {
+      _applyDuelloResultToOptions(dl.lastResult);
+    } else if (data.phaseEndsAt) {
+      startDuelloCountdown(data.roundTime || 15, data.phaseEndsAt, data.serverNow);
+    }
+  }
+
+  // 10) KİM DAHA ÇOK? (İKİLEM) SYNC
+  if (data.gameType === 'ikilem' && data.ikilem) {
+    const ik = data.ikilem;
+    amIPlaying = !!ik.canPlay;
+    _renderIkilemQuestionState({
+      round: ik.round,
+      totalRounds: ik.totalRounds,
+      roundTime: data.roundTime || 20,
+      gameMode: ik.gameMode,
+      question: ik.question,
+      candidates: ik.candidates || [],
+      canPlay: ik.canPlay,
+      compatibilityPct: ik.compatibilityPct,
+      myVote: ik.myVote,
+      phaseEndsAt: data.phaseEndsAt,
+      serverNow: data.serverNow,
+    });
+    if (ik.lastResult) {
+      _renderIkilemRoundResult(ik.lastResult);
+    }
+  }
 }
 
 function startBilBakalimCountdown(totalSec, phaseEndsAt, serverNow) {
@@ -2280,7 +2475,8 @@ function renderSlot(p, i, slot, hostId) {
     const discClass = p.disconnected ? ' player-disconnected' : '';
     const icon = p.gender === 'female' ? '👩' : '👨';
     const hostBadge = p.id === hostId ? ' <span class="host-badge">' + t('host_label') + '</span>' : '';
-    return `<div class="slot filled ${genderClass}${discClass}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}</div>`;
+    const readyBadge = (!p.isHost && p.id !== hostId && p.ready) ? ' <span class="ready-badge">✓ ' + t('lobby_ready_short') + '</span>' : '';
+    return `<div class="slot filled ${genderClass}${discClass}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}${readyBadge}</div>`;
   }
   return `<div class="slot empty" onclick="joinTeamSlot(${i}, '${slot}')">${t('join_slot')}</div>`;
 }
@@ -2479,6 +2675,7 @@ function setupSocketListeners() {
   socket.on('hostLeft', () => {
     clearInterval(timerInterval);
     if (_bbTimerInterval) { clearInterval(_bbTimerInterval); _bbTimerInterval = null; }
+    if (_duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; }
     resetPassPlayState();
     currentRoom = null;
     sessionStorage.removeItem('duoduels_room');
@@ -2490,18 +2687,92 @@ function setupSocketListeners() {
     showScreen('lobby');
   });
 
+  socket.on('playerReadyChanged', (data) => {
+    if (!data) return;
+    if (data.playerId === myPlayerId) {
+      _myLobbyReady = !!data.ready;
+      _syncLobbyReadyButton();
+    } else if (data.ready) {
+      SoundManager.play('notify');
+      showAppToast(`${data.username} ${t('toast_player_ready')}`, '✅', 1800);
+    }
+  });
+
+  socket.on('nudgeReceived', (data) => {
+    if (!data) return;
+    SoundManager.play('nudge');
+    SoundManager.haptic('medium');
+    const card = document.querySelector('#waiting-screen .waiting-header') || document.querySelector('.screen.active');
+    if (card) {
+      card.classList.remove('nudge-shake');
+      void card.offsetWidth;
+      card.classList.add('nudge-shake');
+    }
+    showAppToast(`${data.username} ${t('toast_nudged')}`, '🔔', 2300);
+  });
+
+  socket.on('rematchStarting', (data) => {
+    Swal.close();
+    SoundManager.play('roundStart');
+    SoundManager.haptic('medium');
+    if (data && data.hostName) {
+      showAppToast(`${data.hostName} ${t('toast_rematch_started')}`, '🔄', 2000);
+    }
+  });
+
+  socket.on('rematchVoteUpdate', (data) => {
+    if (!data) return;
+    SoundManager.play('notify');
+    showAppToast(`${data.username} ${t('toast_wants_rematch')} (${data.count}/${data.total})`, '🔄', 2600);
+  });
+
   socket.on('updateLobby', (data) => {
     const pid = getMyPlayerId();
     isHost = pid === data.hostId;
     const hostEl = document.getElementById('host-controls');
     const memberEl = document.getElementById('member-message');
 
+    // Update current game pill in waiting screen
+    const gamePill = document.getElementById('waiting-game-pill');
+    if (gamePill && data.gameType) {
+      const gameIconMap = {
+        telepati: '🧠 ' + t('game_telepati'),
+        isimSehir: '🔤 ' + t('game_isim_sehir'),
+        pictionary: '🎨 ' + t('game_pictionary'),
+        tabu: '🚫 ' + t('game_tabu'),
+        sayiTahmin: '🔢 ' + t('game_sayi_tahmin'),
+        imposter: '🕵️ ' + t('game_imposter'),
+        bilBakalim: '🎯 ' + t('game_bil_bakalim'),
+        emojiTahmin: '😄 ' + t('game_emoji_tahmin'),
+        duello: '⚔️ ' + t('game_duello'),
+        ikilem: '💞 ' + t('game_ikilem'),
+      };
+      gamePill.textContent = gameIconMap[data.gameType] || ('🎮 ' + data.gameType);
+    }
+
     const iAmSpectator = data.spectators && data.spectators.some((s) => s.id === pid);
-    const iAmPlayer = data.gameMode === 'team'
-      ? (data.teamGroups || []).some((g) => (g.players || []).some((p) => p.id === pid))
-      : data.gameMode === 'tek'
-        ? (data.players || []).some((p) => p.id === pid)
-        : (data.teams || []).some((t) => (t.p1 && t.p1.id === pid) || (t.p2 && t.p2.id === pid));
+    let myPlayerObj = null;
+    if (data.gameMode === 'team') {
+      (data.teamGroups || []).forEach((g) => {
+        const found = (g.players || []).find((p) => p.id === pid);
+        if (found) myPlayerObj = found;
+      });
+    } else if (data.gameMode === 'tek') {
+      myPlayerObj = (data.players || []).find((p) => p.id === pid) || null;
+    } else {
+      (data.teams || []).forEach((tm) => {
+        if (tm.p1 && tm.p1.id === pid) myPlayerObj = tm.p1;
+        if (tm.p2 && tm.p2.id === pid) myPlayerObj = tm.p2;
+      });
+    }
+    const iAmPlayer = !!myPlayerObj;
+    _myLobbyReady = !!(myPlayerObj && myPlayerObj.ready);
+
+    const readyBtn = document.getElementById('btn-ready-toggle');
+    if (readyBtn) {
+      readyBtn.classList.toggle('hidden', isHost || !iAmPlayer);
+      _syncLobbyReadyButton();
+    }
 
     if (iAmSpectator && !iAmPlayer) amIPlaying = false;
 
@@ -2529,7 +2800,8 @@ function setupSocketListeners() {
           const cls = p.gender === 'female' ? 'slot-female' : 'slot-male';
           const disc = p.disconnected ? ' player-disconnected' : '';
           const hostBadge = p.id === data.hostId ? ' <span class="host-badge">' + t('host_label') + '</span>' : '';
-          return `<div class="slot filled ${cls}${disc}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}</div>`;
+          const readyBadge = (!p.isHost && p.id !== data.hostId && p.ready) ? ' <span class="ready-badge">✓ ' + t('lobby_ready_short') + '</span>' : '';
+          return `<div class="slot filled ${cls}${disc}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}${readyBadge}</div>`;
         }).join('');
         const iAmHere = players.some((p) => p.id === pid);
         const joinBtn = iAmHere
@@ -2547,7 +2819,8 @@ function setupSocketListeners() {
         const cls = p.gender === 'female' ? 'slot-female' : 'slot-male';
         const disc = p.disconnected ? ' player-disconnected' : '';
         const hostBadge = p.id === data.hostId ? ' <span class="host-badge">' + t('host_label') + '</span>' : '';
-        return `<div class="slot filled ${cls}${disc}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}</div>`;
+        const readyBadge = (!p.isHost && p.id !== data.hostId && p.ready) ? ' <span class="ready-badge">✓ ' + t('lobby_ready_short') + '</span>' : '';
+        return `<div class="slot filled ${cls}${disc}" data-pid="${escapeHtml(p.id)}">${icon} ${escapeHtml(p.username)}${hostBadge}${readyBadge}</div>`;
       }).join('');
       const maxLabel = data.maxPlayers > 0 ? `${data.players.length}/${data.maxPlayers}` : `${data.players.length}`;
       div.innerHTML = `<div class="team-card" style="grid-column:1/-1;">
@@ -2770,12 +3043,22 @@ function setupSocketListeners() {
   socket.on('gameOver', (msg) => {
     SoundManager.play('gameOver');
     SoundManager.haptic('heavy');
-    Swal.fire({ title: t('finished'), text: msg });
+    const rematchBtn = (!passPlayActive && currentRoom)
+      ? `<div style="margin-top:16px"><button type="button" class="rematch-cta-btn" onclick="triggerRematch()">🔄 ${t('btn_rematch_now')}</button></div>`
+      : '';
+    Swal.fire({
+      title: t('finished'),
+      html: `<div style="font-size:1.05rem">${escapeHtml(msg)}</div>${rematchBtn}`,
+      confirmButtonText: t('btn_ok'),
+    });
   });
 
   socket.on('telepatiGameOver', (data) => {
     clearInterval(timerInterval);
     const iWon = data.winnerIds && data.winnerIds.includes(myPlayerId);
+    const rematchBtn = !passPlayActive
+      ? `<div style="margin-top:14px"><button type="button" class="rematch-cta-btn" onclick="triggerRematch()">🔄 ${t('btn_rematch_now')}</button></div>`
+      : '';
 
     if (iWon) {
       SoundManager.play('win');
@@ -2790,7 +3073,7 @@ function setupSocketListeners() {
           <strong>${escapeHtml(data.winnerP1)} & ${escapeHtml(data.winnerP2)}</strong>
         </div>
         <div style="font-size:2.5rem;margin:10px 0">🎉🥳🎊</div>
-        <div style="color:#27ae60;font-weight:bold">${data.lastStanding ? t('last_standing') : t('least_errors')}</div>`,
+        <div style="color:#27ae60;font-weight:bold">${data.lastStanding ? t('last_standing') : t('least_errors')}</div>${rematchBtn}`,
         confirmButtonColor: '#27ae60',
         confirmButtonText: t('great_job'),
       });
@@ -2804,7 +3087,7 @@ function setupSocketListeners() {
         </div>
         <div style="font-size:1rem">${escapeHtml(data.winnerP1)} & ${escapeHtml(data.winnerP2)} ${t('winner_suffix')}</div>
         <div style="font-size:2rem;margin:10px 0">😤</div>
-        <div style="color:#e67e22;font-weight:bold">${t('next_time')}</div>`,
+        <div style="color:#e67e22;font-weight:bold">${t('next_time')}</div>${rematchBtn}`,
         confirmButtonColor: '#e74c3c',
         confirmButtonText: t('btn_retry'),
       });
@@ -2814,6 +3097,7 @@ function setupSocketListeners() {
   socket.on('backToSelect', (data) => {
     clearInterval(timerInterval);
     if (_bbTimerInterval) { clearInterval(_bbTimerInterval); _bbTimerInterval = null; }
+    if (_duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; }
     Swal.close();
     document.getElementById('scoreboard-panel').style.display = 'none';
     const lockEl = document.getElementById('passplay-lock');
@@ -3958,6 +4242,7 @@ function setupSocketListeners() {
       html: `<div style="padding:10px 0">
         <div style="font-size:0.85rem;color:rgba(255,255,255,0.5);margin-bottom:8px">${data.roundCount} ${t('st_rounds_done')}</div>
         ${scoresHtml}
+        ${!passPlayActive ? `<div style="margin-top:14px"><button type="button" class="rematch-cta-btn" onclick="triggerRematch()">🔄 ${t('btn_rematch_now')}</button></div>` : ''}
       </div>`,
       confirmButtonText: t('btn_ok'),
     });
@@ -4095,9 +4380,626 @@ function setupSocketListeners() {
       title: '🎯 ' + t('bb_final_rankings'),
       html: '<div style="padding:10px 0">' +
         (winnerPair ? '<div style="font-size:1.3rem;margin-bottom:10px">🏆 ' + t('bb_champion') + ': <strong>' + escapeHtml(winnerPair.teamName) + '</strong></div>' : '') +
-        scoresHtml + '</div>',
+        scoresHtml +
+        (!passPlayActive ? `<div style="margin-top:16px"><button type="button" class="rematch-cta-btn" onclick="triggerRematch()">🔄 ${t('btn_rematch_now')}</button></div>` : '') +
+        '</div>',
       confirmButtonText: t('btn_ok'),
     });
+  });
+
+  // --- EMOJİ TAHMİN SOCKET ---
+  socket.on('emojiStart', (data) => {
+    window._currentGameType = 'emojiTahmin';
+    window._roundTime = data.roundTime || 25;
+    window._totalRounds = data.roundCount || 6;
+    if (passPlayActive) _ppCurrentPlayer = 'p1';
+    showScreen('emojiTahmin');
+    ensureGameInputListeners();
+    document.getElementById('scoreboard-panel').style.display = 'block';
+    document.getElementById('scoreboard-title').innerText = '📊 ' + t('scores');
+    document.getElementById('score-note-text').innerText = t('score_wins');
+    document.getElementById('emoji-game-log').innerHTML = '';
+    _updateEmojiBoostBtn(2, false);
+    showAppToast(t('emoji_starting'), '😄', 1500);
+  });
+
+  socket.on('emojiRoundStart', (data) => {
+    SoundManager.play('roundStart');
+    if (passPlayActive) _ppCurrentPlayer = data.subTurn || 'p1';
+    document.getElementById('emoji-round-display').innerText = `${t('round_label')} ${data.round} / ${data.totalRounds}`;
+    const stageEl = document.getElementById('emoji-stage');
+    if (stageEl) {
+      stageEl.innerText = data.emojis || '❓';
+      stageEl.classList.remove('emoji-pop-in');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('emoji-pop-in');
+    }
+    document.getElementById('emoji-category-badge').innerText = t(data.catKey || 'emoji_cat_life');
+    document.getElementById('emoji-word-hint').innerText = data.wordHint || '';
+    document.getElementById('emoji-feedback').innerText = '';
+
+    const inp = document.getElementById('emoji-guess-input');
+    const btn = document.getElementById('emoji-guess-btn');
+    if (inp) { inp.value = ''; inp.disabled = false; inp.focus(); }
+    if (btn) btn.disabled = false;
+    const hb = document.getElementById('emoji-hint-btn');
+    if (hb) hb.disabled = (parseInt(document.getElementById('emoji-boost-count')?.innerText, 10) || 0) <= 0;
+
+    const infoEl = document.getElementById('emoji-turn-info');
+    if (infoEl) {
+      infoEl.innerText = data.activeTurnName
+        ? `⚡ ${data.activeTurnName} — ${t('emoji_solve_prompt')}`
+        : `⚡ ${t('emoji_solve_prompt')}`;
+      infoEl.style.backgroundColor = '#8e44ad';
+    }
+    startTimer(data.roundTime || 25, 'emoji-timer', data.phaseEndsAt, data.serverNow);
+  });
+
+  socket.on('emojiHintUpdate', (data) => {
+    if (!data || !data.wordHint) return;
+    const hintEl = document.getElementById('emoji-word-hint');
+    if (hintEl) hintEl.innerText = data.wordHint;
+    SoundManager.play('notify');
+  });
+
+  socket.on('emojiPersonalHint', (data) => {
+    if (!data) return;
+    SoundManager.play('powerup');
+    SoundManager.haptic('light');
+    if (data.wordHint) document.getElementById('emoji-word-hint').innerText = data.wordHint;
+    _updateEmojiBoostBtn(data.boostsLeft, false);
+  });
+
+  socket.on('emojiCloseGuess', (data) => {
+    SoundManager.play('notify');
+    SoundManager.haptic('medium');
+    const fb = document.getElementById('emoji-feedback');
+    if (fb) {
+      fb.innerText = `🔥 "${data.guess}" — ${t('pic_close_guess')}`;
+      fb.className = 'emoji-feedback close-hit';
+    }
+  });
+
+  socket.on('emojiWrongGuess', (data) => {
+    SoundManager.play('wrong');
+    SoundManager.haptic('light');
+    const fb = document.getElementById('emoji-feedback');
+    if (fb) {
+      fb.innerText = `✗ "${data.guess}"`;
+      fb.className = 'emoji-feedback wrong-hit';
+    }
+  });
+
+  socket.on('emojiCorrectGuess', (data) => {
+    if (!data) return;
+    const isMe = data.playerId === myPlayerId || (passPlayActive && data.playerId === passPlayP2Id);
+    SoundManager.play(data.lightning ? 'streak' : 'correct');
+    SoundManager.haptic(isMe ? 'heavy' : 'light');
+
+    const logEl = document.getElementById('emoji-game-log');
+    if (logEl) {
+      const div = document.createElement('div');
+      div.className = 'log-item log-success';
+      const bolt = data.lightning ? '⚡ ' : '✅ ';
+      div.textContent = `${bolt}${data.solverName} ${t('pic_correct')} (+${data.points})`;
+      logEl.prepend(div);
+    }
+
+    if (isMe && !passPlayActive) {
+      const inp = document.getElementById('emoji-guess-input');
+      const btn = document.getElementById('emoji-guess-btn');
+      if (inp) inp.disabled = true;
+      if (btn) btn.disabled = true;
+      document.getElementById('emoji-turn-info').innerText = '✅ ' + t('emoji_solved_wait');
+      document.getElementById('emoji-turn-info').style.backgroundColor = '#27ae60';
+    }
+  });
+
+  socket.on('emojiRoundEnd', (data) => {
+    clearInterval(timerInterval);
+    if (!data) return;
+    const hintEl = document.getElementById('emoji-word-hint');
+    if (hintEl) hintEl.innerText = data.answer || '';
+    const fb = document.getElementById('emoji-feedback');
+    if (fb) {
+      fb.innerText = `✨ ${t('pic_answer')} ${data.answer}`;
+      fb.className = 'emoji-feedback answer-reveal';
+    }
+  });
+
+  socket.on('emojiPassPlayHandover', (data) => {
+    if (!passPlayActive || !data) return;
+    _ppCurrentPlayer = 'p2';
+    passPlaySwitch(data.nextPlayerName || passPlayP2Name, () => {
+      const inp = document.getElementById('emoji-guess-input');
+      if (inp && !inp.disabled) inp.focus();
+    });
+  });
+
+  socket.on('emojiGameOver', (data) => {
+    clearInterval(timerInterval);
+    _showPodiumModal('😄 ' + t('game_emoji_tahmin'), data);
+  });
+
+  // --- HIZLI DÜELLO SOCKET ---
+  socket.on('duelloStart', (data) => {
+    window._currentGameType = 'duello';
+    window._roundTime = data.roundTime || 15;
+    window._totalRounds = data.roundCount || 7;
+    if (passPlayActive) _ppCurrentPlayer = 'p1';
+    showScreen('duello');
+    document.getElementById('scoreboard-panel').style.display = 'block';
+    document.getElementById('scoreboard-title').innerText = '📊 ' + t('scores');
+    document.getElementById('score-note-text').innerText = t('score_wins');
+    _updateDuelloStreakBadge(0);
+    _updateDuelloJokerButtons({ fifty: true, double: true }, false, false);
+    showAppToast(t('duel_starting'), '⚔️', 1500);
+  });
+
+  socket.on('duelloQuestion', (data) => {
+    SoundManager.play('roundStart');
+    if (passPlayActive) _ppCurrentPlayer = 'p1';
+    document.getElementById('duel-round-badge').innerText = `${t('bb_question_no')} ${data.questionNo} / ${data.totalRounds}`;
+    document.getElementById('duel-category-badge').innerText = t(data.catKey || 'duel_cat_gen');
+    document.getElementById('duel-question-text').innerText = data.question || '';
+    document.getElementById('duel-locked-strip').innerHTML = '';
+
+    // Re-enable remaining jokers for new question
+    const fiftyBtn = document.getElementById('duel-joker-fifty');
+    const dblBtn = document.getElementById('duel-joker-double');
+    if (fiftyBtn && !fiftyBtn.dataset.used) fiftyBtn.disabled = false;
+    if (dblBtn) {
+      dblBtn.classList.remove('active-risk');
+      if (!dblBtn.dataset.used) dblBtn.disabled = false;
+    }
+
+    _renderDuelloOptions(data.options || [], null, [], false);
+    startDuelloCountdown(data.roundTime || 15, data.phaseEndsAt, data.serverNow);
+  });
+
+  socket.on('duelloFiftyResult', (data) => {
+    if (!data) return;
+    SoundManager.play('powerup');
+    SoundManager.haptic('medium');
+    const fiftyBtn = document.getElementById('duel-joker-fifty');
+    if (fiftyBtn) {
+      fiftyBtn.disabled = true;
+      fiftyBtn.dataset.used = '1';
+    }
+    (data.hiddenIndices || []).forEach((idx) => {
+      const btn = document.querySelector(`.duel-opt-btn[data-opt="${idx}"]`);
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('duel-opt-eliminated');
+      }
+    });
+  });
+
+  socket.on('duelloJokerUpdated', (data) => {
+    if (!data) return;
+    SoundManager.play('powerup');
+    SoundManager.haptic('heavy');
+    const dblBtn = document.getElementById('duel-joker-double');
+    if (dblBtn) {
+      dblBtn.disabled = true;
+      dblBtn.dataset.used = '1';
+      if (data.doubleActive) dblBtn.classList.add('active-risk');
+    }
+  });
+
+  socket.on('duelloPlayerDoubled', (data) => {
+    if (!data) return;
+    showAppToast(`🔥 ${data.username} ${t('duel_activated_2x')}`, '🔥', 2000);
+  });
+
+  socket.on('duelloPlayerLocked', (data) => {
+    if (!data) return;
+    if (data.playerId !== myPlayerId) SoundManager.play('lock');
+    const strip = document.getElementById('duel-locked-strip');
+    if (strip && !strip.querySelector(`[data-pid="${CSS.escape(data.playerId)}"]`)) {
+      const chip = document.createElement('span');
+      chip.className = 'duel-lock-chip';
+      chip.dataset.pid = data.playerId;
+      chip.textContent = `⚡ ${data.username}`;
+      strip.appendChild(chip);
+    }
+  });
+
+  socket.on('duelloPassPlaySwitch', (data) => {
+    if (!passPlayActive || !data) return;
+    _ppCurrentPlayer = 'p2';
+    passPlaySwitch(data.nextPlayerName || passPlayP2Name, () => {
+      // Reset option selection visually so P2 doesn't see P1's pick!
+      document.querySelectorAll('.duel-opt-btn').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('duel-opt-selected', 'duel-opt-eliminated');
+      });
+      startDuelloCountdown(data.roundTime || 15, data.phaseEndsAt, data.serverNow);
+    });
+  });
+
+  socket.on('duelloResult', (data) => {
+    if (_duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; }
+    if (!data) return;
+    _applyDuelloResultToOptions(data);
+    const meRes = (data.playerResults || []).find((r) => r.playerId === myPlayerId);
+    if (meRes) {
+      _updateDuelloStreakBadge(meRes.streak || 0);
+      SoundManager.play(meRes.isCorrect ? (meRes.streak >= 3 ? 'streak' : 'correct') : 'wrong');
+      SoundManager.haptic(meRes.isCorrect ? 'medium' : 'light');
+    } else {
+      SoundManager.play('notify');
+    }
+  });
+
+  socket.on('duelloGameOver', (data) => {
+    if (_duelTimerInterval) { clearInterval(_duelTimerInterval); _duelTimerInterval = null; }
+    // Reset joker used flags for next match
+    const fiftyBtn = document.getElementById('duel-joker-fifty');
+    const dblBtn = document.getElementById('duel-joker-double');
+    if (fiftyBtn) delete fiftyBtn.dataset.used;
+    if (dblBtn) { delete dblBtn.dataset.used; dblBtn.classList.remove('active-risk'); }
+    _showPodiumModal('⚔️ ' + t('game_duello'), data);
+  });
+
+  // --- KİM DAHA ÇOK? (İKİLEM & UYUM) SOCKET ---
+  socket.on('ikilemStart', (data) => {
+    window._currentGameType = 'ikilem';
+    window._roundTime = data.roundTime || 20;
+    window._totalRounds = data.roundCount || 7;
+    if (passPlayActive) _ppCurrentPlayer = 'p1';
+    showScreen('ikilem');
+    document.getElementById('scoreboard-panel').style.display = 'block';
+    document.getElementById('scoreboard-title').innerText = '📊 ' + t('scores');
+    document.getElementById('score-note-text').innerText = t('score_wins');
+    showAppToast(t('ikilem_starting'), '💞', 1500);
+  });
+
+  socket.on('ikilemQuestion', (data) => {
+    SoundManager.play('roundStart');
+    if (passPlayActive) _ppCurrentPlayer = 'p1';
+    _renderIkilemQuestionState(data);
+  });
+
+  socket.on('ikilemPlayerVoted', (data) => {
+    if (!data) return;
+    if (data.playerId !== myPlayerId) SoundManager.play('lock');
+    const stEl = document.getElementById('ikilem-vote-status');
+    if (stEl) {
+      stEl.textContent = `🗳️ ${data.votedCount}/${data.totalActive} ${t('imp_voted')}`;
+    }
+  });
+
+  socket.on('ikilemPassPlaySwitch', (data) => {
+    if (!passPlayActive || !data) return;
+    _ppCurrentPlayer = 'p2';
+    passPlaySwitch(data.nextPlayerName || passPlayP2Name, () => {
+      document.querySelectorAll('.ikilem-candidate-card').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('selected');
+      });
+      startTimer(data.roundTime || 20, 'ikilem-timer', data.phaseEndsAt, data.serverNow);
+    });
+  });
+
+  socket.on('ikilemResult', (data) => {
+    clearInterval(timerInterval);
+    if (!data) return;
+    _renderIkilemRoundResult(data);
+  });
+
+  socket.on('ikilemGameOver', (data) => {
+    clearInterval(timerInterval);
+    _showPodiumModal('💞 ' + t('game_ikilem'), data);
+  });
+}
+
+// --- YENİ OYUNLAR VE ETKİLEŞİM YARDIMCILARI ---
+
+function _syncLobbyReadyButton() {
+  const btn = document.getElementById('btn-ready-toggle');
+  if (!btn) return;
+  btn.classList.toggle('is-ready', _myLobbyReady);
+  btn.textContent = _myLobbyReady ? ('✅ ' + t('lobby_ready_done')) : ('✋ ' + t('lobby_ready_btn'));
+}
+
+function toggleReadyState() {
+  if (!socket || !currentRoom) return;
+  SoundManager.play('click');
+  SoundManager.haptic('light');
+  socket.emit('toggleReady', { roomId: currentRoom });
+}
+
+function sendRoomNudge() {
+  if (!socket || !currentRoom) return;
+  SoundManager.play('click');
+  SoundManager.haptic('light');
+  socket.emit('sendNudge', { roomId: currentRoom });
+}
+
+function triggerRematch() {
+  if (!socket || !currentRoom) return;
+  SoundManager.play('click');
+  SoundManager.haptic('medium');
+  socket.emit('requestRematch', { roomId: currentRoom });
+}
+
+function _updateEmojiBoostBtn(boostsLeft, forceDisable) {
+  const countEl = document.getElementById('emoji-boost-count');
+  const btn = document.getElementById('emoji-hint-btn');
+  const n = Math.max(0, Number(boostsLeft) || 0);
+  if (countEl) countEl.innerText = n;
+  if (btn) btn.disabled = !!forceDisable || n <= 0;
+}
+
+function sendEmojiGuess() {
+  const inp = document.getElementById('emoji-guess-input');
+  if (!inp || inp.disabled || !socket || !currentRoom) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  const payload = { roomId: currentRoom, guess: val };
+  if (passPlayActive && _ppCurrentPlayer === 'p2') payload.passPlayActingAs = passPlayP2Id;
+  socket.emit('emojiGuess', payload);
+  inp.value = '';
+}
+
+function requestEmojiHint() {
+  if (!socket || !currentRoom) return;
+  const payload = { roomId: currentRoom };
+  if (passPlayActive && _ppCurrentPlayer === 'p2') payload.passPlayActingAs = passPlayP2Id;
+  socket.emit('emojiUseHint', payload);
+}
+
+function _updateDuelloStreakBadge(streak) {
+  const el = document.getElementById('duel-streak-badge');
+  if (!el) return;
+  if (streak >= 2) {
+    el.classList.remove('hidden');
+    el.textContent = `🔥 ${streak}x ${t('tabu_streak')}`;
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+function _updateDuelloJokerButtons(jokers, doubleActive, locked) {
+  const fiftyBtn = document.getElementById('duel-joker-fifty');
+  const dblBtn = document.getElementById('duel-joker-double');
+  if (fiftyBtn) {
+    fiftyBtn.disabled = locked || !jokers.fifty;
+    if (!jokers.fifty) fiftyBtn.dataset.used = '1';
+    else delete fiftyBtn.dataset.used;
+  }
+  if (dblBtn) {
+    dblBtn.disabled = locked || !jokers.double;
+    dblBtn.classList.toggle('active-risk', !!doubleActive);
+    if (!jokers.double) dblBtn.dataset.used = '1';
+    else delete dblBtn.dataset.used;
+  }
+}
+
+function _renderDuelloOptions(options, selectedIndex, hiddenIndices, readOnly) {
+  const grid = document.getElementById('duel-options-grid');
+  if (!grid) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  grid.innerHTML = '';
+  options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'duel-opt-btn';
+    btn.dataset.opt = String(idx);
+    if (selectedIndex === idx) btn.classList.add('duel-opt-selected');
+    if ((hiddenIndices || []).includes(idx)) btn.classList.add('duel-opt-eliminated');
+    btn.disabled = !!readOnly || selectedIndex !== null || (hiddenIndices || []).includes(idx);
+    btn.innerHTML = `
+      <span class="duel-opt-letter">${letters[idx] || (idx + 1)}</span>
+      <span class="duel-opt-text">${escapeHtml(optText)}</span>
+      <span class="duel-opt-picks" id="duel-opt-picks-${idx}"></span>
+    `;
+    btn.addEventListener('click', () => sendDuelloChoice(idx));
+    grid.appendChild(btn);
+  });
+}
+
+function sendDuelloChoice(choiceIndex) {
+  if (!socket || !currentRoom) return;
+  SoundManager.play('lock');
+  SoundManager.haptic('light');
+  document.querySelectorAll('.duel-opt-btn').forEach((btn) => {
+    btn.disabled = true;
+    if (Number(btn.dataset.opt) === choiceIndex) btn.classList.add('duel-opt-selected');
+  });
+  document.getElementById('duel-joker-fifty')?.setAttribute('disabled', 'disabled');
+  document.getElementById('duel-joker-double')?.setAttribute('disabled', 'disabled');
+
+  const payload = { roomId: currentRoom, choiceIndex };
+  if (passPlayActive && _ppCurrentPlayer === 'p2') payload.passPlayActingAs = passPlayP2Id;
+  socket.emit('duelloAnswer', payload);
+}
+
+function useDuelloJoker(type) {
+  if (!socket || !currentRoom) return;
+  const payload = { roomId: currentRoom, type };
+  if (passPlayActive && _ppCurrentPlayer === 'p2') payload.passPlayActingAs = passPlayP2Id;
+  socket.emit('duelloUseJoker', payload);
+}
+
+function _applyDuelloResultToOptions(res) {
+  document.querySelectorAll('.duel-opt-btn').forEach((btn) => {
+    btn.disabled = true;
+    const idx = Number(btn.dataset.opt);
+    if (idx === res.correctIndex) {
+      btn.classList.add('duel-opt-correct');
+    } else if (btn.classList.contains('duel-opt-selected')) {
+      btn.classList.add('duel-opt-wrong');
+    }
+  });
+  (res.playerResults || []).forEach((pr) => {
+    if (pr.choiceIndex === null || pr.choiceIndex === undefined) return;
+    const picksContainer = document.getElementById(`duel-opt-picks-${pr.choiceIndex}`);
+    if (picksContainer) {
+      const tag = document.createElement('span');
+      tag.className = 'duel-pick-avatar';
+      const sign = pr.delta > 0 ? `+${pr.delta}` : pr.delta < 0 ? `${pr.delta}` : '0';
+      tag.textContent = `${pr.username} (${sign})`;
+      picksContainer.appendChild(tag);
+    }
+  });
+}
+
+function startDuelloCountdown(totalSec, phaseEndsAt, serverNow) {
+  if (_duelTimerInterval) clearInterval(_duelTimerInterval);
+  if (serverNow) updateServerTimeOffset(serverNow);
+  const label = document.getElementById('duel-timer-label');
+  const bar = document.getElementById('duel-timer-bar');
+  const totalMs = Math.max(1000, (totalSec || 15) * 1000);
+  const targetEnd = phaseEndsAt || (Date.now() + _serverTimeOffset + totalMs);
+  let lastSec = null;
+
+  const tick = () => {
+    const remMs = Math.max(0, targetEnd - (Date.now() + _serverTimeOffset));
+    const remSec = Math.ceil(remMs / 1000);
+    if (label && remSec !== lastSec) {
+      lastSec = remSec;
+      label.textContent = remSec;
+      if (remSec <= 3 && remSec > 0) SoundManager.play('timer');
+    }
+    if (bar) bar.style.width = Math.max(0, Math.min(100, (remMs / totalMs) * 100)) + '%';
+    if (remMs <= 0) {
+      clearInterval(_duelTimerInterval);
+      _duelTimerInterval = null;
+    }
+  };
+  tick();
+  _duelTimerInterval = setInterval(tick, 180);
+}
+
+function _renderIkilemQuestionState(data) {
+  document.getElementById('ikilem-round-badge').innerText = `${t('round_label')} ${data.round} / ${data.totalRounds}`;
+  document.getElementById('ikilem-question-text').innerText = data.question || '';
+  document.getElementById('ikilem-result-area')?.classList.add('hidden');
+  document.getElementById('ikilem-candidates-grid')?.classList.remove('hidden');
+  document.getElementById('ikilem-vote-status').innerText = data.myVote ? ('✓ ' + t('conn_sent')) : '';
+
+  const compatWrap = document.getElementById('ikilem-compat-wrap');
+  const compatLabel = document.getElementById('ikilem-compat-label');
+  if (compatWrap && compatLabel) {
+    if (data.gameMode === 'tek' || data.compatibilityPct === null || data.compatibilityPct === undefined) {
+      compatWrap.style.display = 'none';
+    } else {
+      compatWrap.style.display = 'inline-flex';
+      compatLabel.textContent = `${t('ikilem_compat')}: %${data.compatibilityPct}`;
+    }
+  }
+
+  const grid = document.getElementById('ikilem-candidates-grid');
+  if (grid) {
+    grid.innerHTML = '';
+    (data.candidates || []).forEach((cand) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const gCls = cand.gender === 'female' ? 'cand-female' : 'cand-male';
+      btn.className = `ikilem-candidate-card ${gCls}${data.myVote === cand.id ? ' selected' : ''}`;
+      btn.disabled = !data.canPlay || !!data.myVote;
+      const avatarEmoji = cand.gender === 'female' ? '👩' : '👨';
+      btn.innerHTML = `
+        <span class="ikilem-cand-avatar">${avatarEmoji}</span>
+        <span class="ikilem-cand-name">${escapeHtml(cand.username)}</span>
+      `;
+      btn.addEventListener('click', () => sendIkilemVote(cand.id, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  startTimer(data.roundTime || 20, 'ikilem-timer', data.phaseEndsAt, data.serverNow);
+}
+
+function sendIkilemVote(targetId, clickedBtn) {
+  if (!socket || !currentRoom) return;
+  SoundManager.play('lock');
+  SoundManager.haptic('medium');
+  document.querySelectorAll('.ikilem-candidate-card').forEach((b) => {
+    b.disabled = true;
+    b.classList.remove('selected');
+  });
+  if (clickedBtn) clickedBtn.classList.add('selected');
+
+  const payload = { roomId: currentRoom, targetId };
+  if (passPlayActive && _ppCurrentPlayer === 'p2') payload.passPlayActingAs = passPlayP2Id;
+  socket.emit('ikilemVote', payload);
+}
+
+function _renderIkilemRoundResult(data) {
+  document.getElementById('ikilem-candidates-grid')?.classList.add('hidden');
+  const resArea = document.getElementById('ikilem-result-area');
+  if (!resArea) return;
+  resArea.classList.remove('hidden');
+
+  if (data.gameMode === 'tek') {
+    SoundManager.play('correct');
+    const rows = (data.voteBreakdown || []).map((v) => {
+      const crowned = (data.topIds || []).includes(v.id);
+      return `<div class="ikilem-res-row${crowned ? ' ikilem-res-match' : ''}">
+        <span>${crowned ? '👑 ' : ''}${escapeHtml(v.username)} <small style="opacity:0.65">(→ ${escapeHtml(v.votedForName)})</small></span>
+        <strong>${v.votesReceived} ${t('imp_votes')}</strong>
+      </div>`;
+    }).join('');
+    resArea.innerHTML = `<div class="ikilem-res-title">🗳️ ${t('imp_answers_revealed')}</div>${rows}`;
+    return;
+  }
+
+  const pairResults = data.pairResults || [];
+  const anyMatch = pairResults.some((pr) => pr.matched);
+  SoundManager.play(anyMatch ? 'match' : 'wrong');
+  if (anyMatch && typeof confetti === 'function') {
+    confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
+  }
+
+  const compatLabel = document.getElementById('ikilem-compat-label');
+  if (compatLabel && pairResults[0]) {
+    compatLabel.textContent = `${t('ikilem_compat')}: %${pairResults[0].compatibilityPct}`;
+  }
+
+  resArea.innerHTML = pairResults.map((pr) => `
+    <div class="ikilem-res-row ${pr.matched ? 'ikilem-res-match' : 'ikilem-res-split'}">
+      <div class="ikilem-res-badge">${pr.matched ? ('💘 ' + t('ikilem_full_sync') + ' (+2)') : ('😅 ' + t('ikilem_split'))}</div>
+      <div class="ikilem-res-picks">
+        <span><strong>${escapeHtml(pr.p1Name)}</strong> 👉 ${escapeHtml(pr.p1Picked)}</span>
+        <span><strong>${escapeHtml(pr.p2Name)}</strong> 👉 ${escapeHtml(pr.p2Picked)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function _showPodiumModal(gameTitle, data) {
+  const ranking = (data && data.ranking) || [];
+  SoundManager.play('win');
+  SoundManager.haptic('heavy');
+  if (typeof confetti === 'function') {
+    confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+  }
+
+  const rowsHtml = ranking.map((r, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+    return `<div class="podium-row${i === 0 ? ' podium-first' : ''}">
+      <span>${medal} <strong>${escapeHtml(r.name)}</strong></span>
+      <span>${r.score}${t('points_suffix')}</span>
+    </div>`;
+  }).join('');
+
+  const compatBanner = (data && typeof data.compatibilityPct === 'number')
+    ? `<div class="podium-compat-banner">💘 ${t('ikilem_compat')}: <strong>%${data.compatibilityPct}</strong></div>`
+    : '';
+
+  const rematchHtml = (!passPlayActive && data && data.canRematch !== false)
+    ? `<div style="margin-top:16px">
+        <button type="button" class="rematch-cta-btn" onclick="triggerRematch()">🔄 ${t('btn_rematch_now')}</button>
+      </div>`
+    : '';
+
+  Swal.fire({
+    title: gameTitle + ' — ' + t('game_over'),
+    html: `<div style="padding:8px 0">${compatBanner}${rowsHtml}${rematchHtml}</div>`,
+    confirmButtonText: t('btn_ok'),
   });
 }
 
@@ -4116,9 +5018,21 @@ function setupSocketListeners() {
 function showInterstitialAd() { /* no-op */ }
 window.showInterstitialAd = showInterstitialAd;
 
-// ===== EMOJI REACTIONS =====
+// ===== EMOJI REACTIONS & QUICK CHAT =====
 let _reactionPanelOpen = false;
-const GAME_SCREENS = ['telepati', 'isimSehir', 'pictionary', 'tabu', 'imposter', 'sayiTahmin', 'bilBakalim'];
+const GAME_SCREENS = [
+  'telepati',
+  'isimSehir',
+  'pictionary',
+  'tabu',
+  'imposter',
+  'sayiTahmin',
+  'bilBakalim',
+  'emojiTahmin',
+  'duello',
+  'ikilem',
+  'waiting',
+];
 
 function toggleReactionPanel() {
   _reactionPanelOpen = !_reactionPanelOpen;
@@ -4136,6 +5050,34 @@ function sendReaction(emoji) {
   if (panel) panel.style.display = 'none';
   SoundManager.play('click');
   SoundManager.haptic('light');
+}
+
+function sendQuickChat(key) {
+  if (!socket || !currentRoom) return;
+  socket.emit('sendQuickChat', { roomId: currentRoom, key });
+  showQuickChatBubble(t(key), t('you_label'));
+  _reactionPanelOpen = false;
+  const panel = document.getElementById('reaction-panel');
+  if (panel) panel.style.display = 'none';
+  SoundManager.play('lock');
+  SoundManager.haptic('light');
+}
+
+function showQuickChatBubble(message, username) {
+  const overlay = document.getElementById('reaction-overlay');
+  if (!overlay || !message) return;
+
+  const x = 16 + Math.random() * 54;
+  const pill = document.createElement('div');
+  pill.className = 'quick-chat-floating';
+  pill.style.left = x + '%';
+  pill.style.bottom = '16%';
+  pill.innerHTML = username
+    ? `<span class="qc-sender">${escapeHtml(username)}:</span> <span>${escapeHtml(message)}</span>`
+    : `<span>${escapeHtml(message)}</span>`;
+  overlay.appendChild(pill);
+
+  setTimeout(() => pill.remove(), 2900);
 }
 
 function showReactionBubble(emoji, username) {
@@ -4194,6 +5136,13 @@ function _attachDeferredSocketListeners() {
     showReactionBubble(data.emoji, data.username);
     SoundManager.play('notify');
   });
+
+  socket.on('quickChatReceived', (data) => {
+    if (!data || !data.key) return;
+    showQuickChatBubble(t(data.key), data.username);
+    SoundManager.play('notify');
+    SoundManager.haptic('light');
+  });
 }
 
 // --- GLOBAL EXPORTS (All HTML onclick handlers unconditionally available) ---
@@ -4231,5 +5180,14 @@ window.sendImposterVote     = sendImposterVote;
 window.sendSecretNumber     = sendSecretNumber;
 window.sendNumberGuess      = sendNumberGuess;
 window.sendBilBakalimAnswer = sendBilBakalimAnswer;
+window.sendEmojiGuess       = sendEmojiGuess;
+window.requestEmojiHint     = requestEmojiHint;
+window.sendDuelloChoice     = sendDuelloChoice;
+window.useDuelloJoker       = useDuelloJoker;
+window.sendIkilemVote       = sendIkilemVote;
+window.toggleReadyState     = toggleReadyState;
+window.sendRoomNudge        = sendRoomNudge;
+window.triggerRematch       = triggerRematch;
 window.toggleReactionPanel  = toggleReactionPanel;
 window.sendReaction         = sendReaction;
+window.sendQuickChat        = sendQuickChat;

@@ -23,8 +23,8 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 
-  <link rel="stylesheet" href="style.css?v=45" />
-  <script src="translations.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=46" />
+  <script src="translations.js?v=4"></script>
   <script type="module">
     if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
       import("https://cdn.jsdelivr.net/npm/@oddbird/popover-polyfill@0.6.0/dist/popover.min.js").catch(() => {});
@@ -120,37 +120,59 @@
     </div>
   </nav>
 
-  <!-- Nasıl Oynanır? Overlay (outside main-container for full screen) -->
-  <div id="how-to-play-overlay" class="htp-overlay" style="display:none">
+  <!-- Nasıl Oynanır? Native Modal Dialog (accessible top-layer + light-dismiss) -->
+  <dialog id="how-to-play-dialog" class="htp-dialog" closedby="any" aria-labelledby="htp-title">
     <div class="htp-panel">
       <div class="htp-header">
-        <h3 id="htp-title">Nasıl Oynanır?</h3>
-        <button class="htp-close" onclick="toggleHowToPlay()">&times;</button>
+        <h1 id="htp-title" class="htp-heading">Nasıl Oynanır?</h1>
+        <form method="dialog" style="margin:0">
+          <button type="submit" class="htp-close" autofocus aria-label="Kapat">&times;</button>
+        </form>
       </div>
       <div class="htp-content">
         <div class="htp-game">
-          <span class="htp-icon">🏙️</span>
-          <div><strong>İsim Şehir</strong><p id="htp-desc-1">Verilen harfle isim, şehir, hayvan, renk gibi kategorilere kelime bul!</p></div>
-        </div>
-        <div class="htp-game">
-          <span class="htp-icon">🚫</span>
-          <div><strong>Tabu</strong><p id="htp-desc-2">Yasaklı kelimeleri kullanmadan verilen kelimeyi anlat!</p></div>
-        </div>
-        <div class="htp-game">
-          <span class="htp-icon">🎨</span>
-          <div><strong>Resim Tahmin</strong><p id="htp-desc-3">Çizilen resmi tahmin et veya sen çiz, karşı taraf tahmin etsin!</p></div>
+          <span class="htp-icon">🧠</span>
+          <div><strong id="htp-name-telepati">Telepati</strong><p id="htp-desc-telepati">Partnerinle aynı anda aynı kelimeyi yazıp zihin uyumu yakala!</p></div>
         </div>
         <div class="htp-game">
           <span class="htp-icon">😄</span>
-          <div><strong>Emoji Tahmin</strong><p id="htp-desc-4">Emojilerden filmi, şarkıyı veya kelimeyi tahmin et!</p></div>
+          <div><strong id="htp-name-emoji">Emoji Tahmin ✨</strong><p id="htp-desc-4">Emojilerden filmi, şarkıyı, deyimi veya yeri en hızlı sen bul!</p></div>
         </div>
         <div class="htp-game">
           <span class="htp-icon">⚔️</span>
-          <div><strong>Düello</strong><p id="htp-desc-5">Bilgi sorularıyla rakibine karşı yarış!</p></div>
+          <div><strong id="htp-name-duello">Hızlı Düello ✨</strong><p id="htp-desc-5">%50 Joker ve 2x Risk kullanarak 4 şıklı bilgi arenasında rakiplerini geç!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">💞</span>
+          <div><strong id="htp-name-ikilem">Kim Daha Çok? ✨</strong><p id="htp-desc-ikilem">Eğlenceli sorularda aynı kişiyi seçin, uyum yüzdenizi zirveye taşıyın!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🏙️</span>
+          <div><strong id="htp-name-is">İsim Şehir</strong><p id="htp-desc-1">Verilen harfle isim, şehir ve hayvan kategorilerinde eşleşin!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🚫</span>
+          <div><strong id="htp-name-tabu">Tabu</strong><p id="htp-desc-2">Yasaklı kelimeleri kullanmadan verilen kelimeyi anlat, seri yakala!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🎨</span>
+          <div><strong id="htp-name-pic">Resim Çiz</strong><p id="htp-desc-3">Çizilen resmi tahmin et veya sen çiz, karşı taraf tahmin etsin!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🔢</span>
+          <div><strong id="htp-name-st">Sayı Tahmin</strong><p id="htp-desc-st">Rakibinin gizli sayısını renk ipuçlarıyla ondan önce çöz!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🕵️</span>
+          <div><strong id="htp-name-imp">Imposter</strong><p id="htp-desc-imp">Kelime ipuçlarından aranızdaki gizli yabancıyı oylamayla yakalayın!</p></div>
+        </div>
+        <div class="htp-game">
+          <span class="htp-icon">🎯</span>
+          <div><strong id="htp-name-bb">Bil Bakalım</strong><p id="htp-desc-bb">Sayısal sorulara doğru cevaba en yakın tahmini yapan puanı kapar!</p></div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="main-container">
     <header id="main-header" style="display:none">
@@ -302,15 +324,22 @@
             </label>
             <span id="settings-haptics-label" class="toggle-label">Titreşim</span>
           </div>
+          <div class="settings-toggle-row" style="margin-top:8px">
+            <label class="toggle-switch">
+              <input type="checkbox" id="bg-motion-toggle" checked onchange="toggleBackgroundMotion(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="settings-motion-label" class="toggle-label">Canlı arkaplan animasyonu</span>
+          </div>
         </div>
       </div>
     </div>
 
 
 
-    <!-- EMOJI REACTION BUTTON & PANEL -->
-    <button id="reaction-btn" class="reaction-floating-btn" onclick="toggleReactionPanel()" style="display:none">
-      <span>😄</span>
+    <!-- EMOJI REACTION & QUICK CHAT BUTTON & PANEL -->
+    <button id="reaction-btn" class="reaction-floating-btn" onclick="toggleReactionPanel()" style="display:none" aria-label="Tepki ve Hızlı Mesaj">
+      <span>💬</span>
     </button>
     <div id="reaction-panel" class="reaction-panel" style="display:none">
       <div class="reaction-grid">
@@ -326,9 +355,24 @@
         <button class="reaction-emoji" onclick="sendReaction('🤣')">🤣</button>
         <button class="reaction-emoji" onclick="sendReaction('👀')">👀</button>
         <button class="reaction-emoji" onclick="sendReaction('💪')">💪</button>
+        <button class="reaction-emoji" onclick="sendReaction('🫶')">🫶</button>
+        <button class="reaction-emoji" onclick="sendReaction('🎯')">🎯</button>
+        <button class="reaction-emoji" onclick="sendReaction('⚡')">⚡</button>
+        <button class="reaction-emoji" onclick="sendReaction('👑')">👑</button>
+      </div>
+      <div class="quick-chat-divider" id="quick-chat-title">Hızlı Laf At ⚡</div>
+      <div class="quick-chat-grid">
+        <button class="quick-chat-chip" data-qckey="taunt_hurry" onclick="sendQuickChat('taunt_hurry')">Hadi ama! ⏳</button>
+        <button class="quick-chat-chip" data-qckey="taunt_easy" onclick="sendQuickChat('taunt_easy')">Çok kolaydı 😎</button>
+        <button class="quick-chat-chip" data-qckey="taunt_epic" onclick="sendQuickChat('taunt_epic')">Efsane! 🔥</button>
+        <button class="quick-chat-chip" data-qckey="taunt_lucky" onclick="sendQuickChat('taunt_lucky')">Şanslıydın! 🍀</button>
+        <button class="quick-chat-chip" data-qckey="taunt_sync" onclick="sendQuickChat('taunt_sync')">Aynı düşündük! 🧠</button>
+        <button class="quick-chat-chip" data-qckey="taunt_oops" onclick="sendQuickChat('taunt_oops')">Eyvah! 😱</button>
+        <button class="quick-chat-chip" data-qckey="taunt_ready" onclick="sendQuickChat('taunt_ready')">Hazırım! 🚀</button>
+        <button class="quick-chat-chip" data-qckey="taunt_rematch" onclick="sendQuickChat('taunt_rematch')">Bir el daha! 🔄</button>
       </div>
     </div>
-    <!-- REACTION OVERLAY (animated emojis appear here) -->
+    <!-- REACTION OVERLAY (animated emojis & chat bubbles appear here) -->
     <div id="reaction-overlay" class="reaction-overlay"></div>
 
 
@@ -352,11 +396,16 @@
           </div>
         </div>
         <div class="wh-actions">
+          <div id="waiting-game-pill" class="waiting-game-pill">🎮 Oyun</div>
           <div id="host-controls" class="hidden">
             <button class="btn-start" onclick="startGame()">OYUNU BAŞLAT 🚀</button>
           </div>
           <div id="member-message" class="hidden">
             <p>Kurucunun oyunu başlatması bekleniyor...</p>
+          </div>
+          <div class="lobby-interactive-bar">
+            <button type="button" id="btn-ready-toggle" class="btn-lobby-ready hidden" onclick="toggleReadyState()">✋ Hazırım</button>
+            <button type="button" id="btn-nudge" class="btn-lobby-nudge" onclick="sendRoomNudge()">🔔 Dürt</button>
           </div>
           <button class="btn-back-subtle" onclick="goToMainMenu()">Ana Menü</button>
         </div>
@@ -431,6 +480,24 @@
                   <h3>Bil Bakalım</h3>
                   <p>En yakın tahmini yapan çift kazanır!</p>
                 </div>
+                <div class="game-card game-card-featured" id="card-emojiTahmin-cift" onclick="selectGame('emojiTahmin')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">😄</div>
+                  <h3 data-i18n="game_emoji_tahmin">Emoji Tahmin</h3>
+                  <p data-i18n="desc_emoji_tahmin">Emojilerden gizli cevabı en hızlı çöz!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-duello-cift" onclick="selectGame('duello')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">⚔️</div>
+                  <h3 data-i18n="game_duello">Hızlı Düello</h3>
+                  <p data-i18n="desc_duello">4 şıklı bilgi arenası + jokerler!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-ikilem-cift" onclick="selectGame('ikilem')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">💞</div>
+                  <h3 data-i18n="game_ikilem">Kim Daha Çok?</h3>
+                  <p data-i18n="desc_ikilem">Aynı kişiyi seçin, uyum yakalayın!</p>
+                </div>
               </div>
             </div>
             <!-- Panel 1: Başbaşa -->
@@ -470,7 +537,25 @@
                 <div class="game-card" id="card-bilBakalim-duo" onclick="selectGame('bilBakalim')">
                   <div class="game-card-icon">🎯</div>
                   <h3>Bil Bakalım</h3>
-                  <p>En yakın tahmini yapan çift kazanır!</p>
+                  <p>En yakın tahmini yapan kazanır!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-emojiTahmin-duo" onclick="selectGame('emojiTahmin')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">😄</div>
+                  <h3 data-i18n="game_emoji_tahmin">Emoji Tahmin</h3>
+                  <p data-i18n="desc_emoji_tahmin">Emojilerden gizli cevabı en hızlı çöz!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-duello-duo" onclick="selectGame('duello')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">⚔️</div>
+                  <h3 data-i18n="game_duello">Hızlı Düello</h3>
+                  <p data-i18n="desc_duello">4 şıklı bilgi arenası + jokerler!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-ikilem-duo" onclick="selectGame('ikilem')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">💞</div>
+                  <h3 data-i18n="game_ikilem">Kim Daha Çok?</h3>
+                  <p data-i18n="desc_ikilem">Uyum testinde aynı kişiyi seçin!</p>
                 </div>
               </div>
             </div>
@@ -506,10 +591,23 @@
                   <h3>Bil Bakalım</h3>
                   <p>En yakın tahmini yapan kazanır!</p>
                 </div>
-                <div class="game-card" id="card-bilBakalim-tek" onclick="selectGame('bilBakalim')">
-                  <div class="game-card-icon">🎯</div>
-                  <h3>Bil Bakalım</h3>
-                  <p>En yakın tahmini yapan kazanır!</p>
+                <div class="game-card game-card-featured" id="card-emojiTahmin-tek" onclick="selectGame('emojiTahmin')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">😄</div>
+                  <h3 data-i18n="game_emoji_tahmin">Emoji Tahmin</h3>
+                  <p data-i18n="desc_emoji_tahmin">Emojilerden gizli cevabı en hızlı çöz!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-duello-tek" onclick="selectGame('duello')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">⚔️</div>
+                  <h3 data-i18n="game_duello">Hızlı Düello</h3>
+                  <p data-i18n="desc_duello">4 şıklı bilgi arenası + jokerler!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-ikilem-tek" onclick="selectGame('ikilem')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">💞</div>
+                  <h3 data-i18n="game_ikilem">Kim Daha Çok?</h3>
+                  <p data-i18n="desc_ikilem_tek">Grupta kime daha çok uyuyor? Oy ver!</p>
                 </div>
               </div>
             </div>
@@ -532,6 +630,18 @@
                   <div class="game-card-icon">🚫</div>
                   <h3>Tabu</h3>
                   <p>2 takım, esnek sayı (3v2). Yasaklı kelime kullanmadan anlat!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-emojiTahmin-team" onclick="selectGame('emojiTahmin')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">😄</div>
+                  <h3 data-i18n="game_emoji_tahmin">Emoji Tahmin</h3>
+                  <p data-i18n="desc_emoji_tahmin">Takımca emojileri en hızlı çözün!</p>
+                </div>
+                <div class="game-card game-card-featured" id="card-duello-team" onclick="selectGame('duello')">
+                  <span class="game-card-badge">YENİ</span>
+                  <div class="game-card-icon">⚔️</div>
+                  <h3 data-i18n="game_duello">Hızlı Düello</h3>
+                  <p data-i18n="desc_duello">Takım puanları için bilgi düellosu!</p>
                 </div>
               </div>
             </div>
@@ -992,6 +1102,87 @@
       </div>
     </div>
 
+    <!-- EMOJİ TAHMİN EKRANI -->
+    <div id="emojiTahmin-screen" class="screen">
+      <div id="emoji-turn-info" class="turn-info">Emoji Tahmin Başlıyor!</div>
+      <div class="emoji-arena-card">
+        <div class="emoji-top-meta">
+          <span id="emoji-category-badge" class="emoji-category-badge">🎬 Sinema &amp; Dizi</span>
+          <button type="button" id="emoji-hint-btn" class="emoji-hint-btn" onclick="requestEmojiHint()">
+            💡 <span id="emoji-hint-btn-label">İpucu</span> (<span id="emoji-boost-count">2</span>)
+          </button>
+        </div>
+        <div id="emoji-stage" class="emoji-stage">🦁👑🌅</div>
+        <div id="emoji-word-hint" class="emoji-word-hint">_ _ _ _ _ &nbsp; _ _ _ _</div>
+        <div id="emoji-feedback" class="emoji-feedback"></div>
+      </div>
+
+      <div id="emoji-guess-area" class="pic-guess-area">
+        <input type="text" id="emoji-guess-input" placeholder="Emojiler ne anlatıyor?" autocomplete="off" />
+        <button type="button" id="emoji-guess-btn" onclick="sendEmojiGuess()">TAHMİN ⚡</button>
+      </div>
+
+      <div id="emoji-timer" class="timer-countdown"></div>
+
+      <div class="game-footer">
+        <div id="emoji-round-display" style="font-size: 1.15rem; margin-bottom: 6px"></div>
+        <div id="emoji-game-log" class="log-container"></div>
+      </div>
+    </div>
+
+    <!-- HIZLI DÜELLO EKRANI -->
+    <div id="duello-screen" class="screen">
+      <div class="duel-top-bar">
+        <span id="duel-round-badge" class="duel-pill">Soru 1/7</span>
+        <span id="duel-category-badge" class="duel-pill duel-cat-pill">🌍 Genel Kültür</span>
+        <span id="duel-streak-badge" class="duel-pill duel-streak-pill hidden">🔥 0x</span>
+      </div>
+
+      <div class="duel-question-box">
+        <div id="duel-question-text" class="duel-question-text">Soru hazırlanıyor...</div>
+        <div class="bb-timer-bar-wrap" style="margin-top:14px">
+          <div id="duel-timer-bar" class="bb-timer-bar"></div>
+        </div>
+        <div id="duel-timer-label" class="bb-timer-label">15</div>
+      </div>
+
+      <div id="duel-joker-bar" class="duel-joker-bar">
+        <button type="button" id="duel-joker-fifty" class="duel-joker-btn" onclick="useDuelloJoker('fifty')">
+          🎲 <span id="duel-joker-fifty-label">%50 Ele</span>
+        </button>
+        <button type="button" id="duel-joker-double" class="duel-joker-btn duel-joker-risk" onclick="useDuelloJoker('double')">
+          🔥 <span id="duel-joker-double-label">2x Risk</span>
+        </button>
+      </div>
+
+      <div id="duel-options-grid" class="duel-options-grid"></div>
+
+      <div id="duel-locked-strip" class="duel-locked-strip"></div>
+    </div>
+
+    <!-- KİM DAHA ÇOK? (İKİLEM & UYUM) EKRANI -->
+    <div id="ikilem-screen" class="screen">
+      <div class="ikilem-header-row">
+        <span id="ikilem-round-badge" class="duel-pill">Tur 1/7</span>
+        <div id="ikilem-compat-wrap" class="ikilem-compat-pill">
+          <span>💘</span>
+          <span id="ikilem-compat-label">Uyum: %100</span>
+        </div>
+      </div>
+
+      <div class="ikilem-question-card">
+        <div id="ikilem-question-text" class="ikilem-question-text">Soru yükleniyor...</div>
+      </div>
+
+      <div id="ikilem-candidates-grid" class="ikilem-candidates-grid"></div>
+
+      <div id="ikilem-vote-status" class="ikilem-vote-status"></div>
+
+      <div id="ikilem-result-area" class="ikilem-result-area hidden"></div>
+
+      <div id="ikilem-timer" class="timer-countdown"></div>
+    </div>
+
     <!-- PASS & PLAY SETUP EKRANI -->
     <div id="passplay-setup-screen" class="screen">
     <div class="card lobby-card">
@@ -1037,6 +1228,21 @@
           <div class="game-card-icon">🚫</div>
           <h3>Tabu</h3>
         </div>
+        <div class="game-card pp-game-card game-card-featured" onclick="selectPassPlayGame('emojiTahmin')">
+          <span class="game-card-badge">YENİ</span>
+          <div class="game-card-icon">😄</div>
+          <h3 data-i18n="game_emoji_tahmin">Emoji Tahmin</h3>
+        </div>
+        <div class="game-card pp-game-card game-card-featured" onclick="selectPassPlayGame('duello')">
+          <span class="game-card-badge">YENİ</span>
+          <div class="game-card-icon">⚔️</div>
+          <h3 data-i18n="game_duello">Hızlı Düello</h3>
+        </div>
+        <div class="game-card pp-game-card game-card-featured" onclick="selectPassPlayGame('ikilem')">
+          <span class="game-card-badge">YENİ</span>
+          <div class="game-card-icon">💞</div>
+          <h3 data-i18n="game_ikilem">Kim Daha Çok?</h3>
+        </div>
       </div>
 
       <div style="display:flex;align-items:center;gap:10px;margin-top:12px;justify-content:center">
@@ -1058,7 +1264,7 @@
 
   <script src="socket.io.min.js"></script>
   <script src="auth.js?v=11"></script>
-  <script src="client.js?v=45"></script>
+  <script src="client.js?v=46"></script>
   <script>
     // Capacitor plugin'lerini başlat (native ortamda)
     if (window.Capacitor && window.Capacitor.isNativePlatform()) {
@@ -1114,9 +1320,28 @@
   </script>
   <script>
     function toggleHowToPlay() {
-      var el = document.getElementById('how-to-play-overlay');
-      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+      var dlg = document.getElementById('how-to-play-dialog');
+      if (!dlg) return;
+      if (dlg.open) {
+        dlg.close();
+      } else if (typeof dlg.showModal === 'function') {
+        dlg.showModal();
+      }
     }
+    // Fallback for browsers without native <dialog closedby="any"> support (e.g. Safari)
+    (function() {
+      if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+        var outside = function(e, dialog) {
+          var r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach(function(dialog) {
+          var pressedOutside = false;
+          dialog.addEventListener('pointerdown', function(e) { pressedOutside = outside(e, dialog); });
+          dialog.addEventListener('pointerup', function(e) { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+        });
+      }
+    })();
     function toggleNativeSettings() {
       var menu = document.getElementById('native-settings-menu');
       menu.classList.toggle('open');
@@ -1155,9 +1380,6 @@
     }
     // Close dropdowns on outside click
     document.addEventListener('click', function(e) {
-      if (e.target && e.target.id === 'how-to-play-overlay') {
-        e.target.style.display = 'none';
-      }
       if (!e.target.closest('.nav-lang-dropdown')) {
         closeLangDropdown();
       }
@@ -1328,7 +1550,28 @@
     // ---- MAIN LOOP ----
     var t = 0;
     var lastTime = 0;
-    var running = true;
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var userMotionPref = localStorage.getItem('bgMotionEnabled');
+    var motionEnabled = userMotionPref === null ? !prefersReduced : userMotionPref !== 'false';
+    var running = motionEnabled;
+
+    window.toggleBackgroundMotion = function(enabled) {
+      motionEnabled = !!enabled;
+      localStorage.setItem('bgMotionEnabled', motionEnabled);
+      document.body.classList.toggle('bg-motion-paused', !motionEnabled);
+      if (motionEnabled && !document.hidden) {
+        running = true;
+        lastTime = 0;
+        requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+      var mToggle = document.getElementById('bg-motion-toggle');
+      if (mToggle) mToggle.checked = motionEnabled;
+      document.body.classList.toggle('bg-motion-paused', !motionEnabled);
+    });
 
     function frame(now) {
       if (!running) return;
@@ -1508,7 +1751,7 @@
     document.addEventListener('visibilitychange', function() {
       if (document.hidden) {
         running = false;
-      } else {
+      } else if (motionEnabled) {
         running = true;
         lastTime = 0;
         requestAnimationFrame(frame);

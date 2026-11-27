@@ -216,17 +216,58 @@ const VALID_GAME_TYPES = [
   "sayiTahmin",
   "imposter",
   "bilBakalim",
+  "emojiTahmin",
+  "duello",
+  "ikilem",
 ];
 const VALID_GENDERS = ["male", "female"];
 const VALID_GAME_MODES = ["cift", "duo", "tek", "team"];
 const MODE_GAME_TYPES = {
-  cift: ["telepati", "isimSehir", "pictionary", "tabu", "sayiTahmin", "bilBakalim"],
-  duo: ["telepati", "isimSehir", "pictionary", "tabu", "sayiTahmin", "bilBakalim"],
-  tek: ["pictionary", "imposter", "bilBakalim"],
-  team: ["tabu"],
+  cift: [
+    "telepati",
+    "isimSehir",
+    "pictionary",
+    "tabu",
+    "sayiTahmin",
+    "bilBakalim",
+    "emojiTahmin",
+    "duello",
+    "ikilem",
+  ],
+  duo: [
+    "telepati",
+    "isimSehir",
+    "pictionary",
+    "tabu",
+    "sayiTahmin",
+    "bilBakalim",
+    "emojiTahmin",
+    "duello",
+    "ikilem",
+  ],
+  tek: [
+    "pictionary",
+    "imposter",
+    "bilBakalim",
+    "emojiTahmin",
+    "duello",
+    "ikilem",
+  ],
+  team: ["tabu", "emojiTahmin", "duello"],
 };
 const ALLOWED_EMOJIS = new Set([
   "👏", "😂", "😮", "🔥", "❤️", "🤔", "😎", "🎉", "💀", "🤣", "👀", "💪",
+  "🫶", "🎯", "⚡", "👑",
+]);
+const QUICK_CHAT_KEYS = new Set([
+  "taunt_hurry",
+  "taunt_easy",
+  "taunt_lucky",
+  "taunt_epic",
+  "taunt_oops",
+  "taunt_sync",
+  "taunt_ready",
+  "taunt_rematch",
 ]);
 
 function isGameSupportedForMode(gameType, gameMode) {
@@ -234,6 +275,166 @@ function isGameSupportedForMode(gameType, gameMode) {
     MODE_GAME_TYPES[gameMode] && MODE_GAME_TYPES[gameMode].includes(gameType)
   );
 }
+
+// --- EMOJİ TAHMİN BULMACA BANKASI ---
+const EMOJI_PUZZLES = [
+  { emojis: "🦁👑🌅", catKey: "emoji_cat_movie", answer: "ASLAN KRAL", aliases: ["LION KING", "THE LION KING"] },
+  { emojis: "🚢🧊💔", catKey: "emoji_cat_movie", answer: "TİTANİK", aliases: ["TITANIC", "TITANIK"] },
+  { emojis: "🕷️🧑🕸️", catKey: "emoji_cat_movie", answer: "ÖRÜMCEK ADAM", aliases: ["SPIDERMAN", "SPIDER MAN"] },
+  { emojis: "🦇🃏🌃", catKey: "emoji_cat_movie", answer: "BATMAN", aliases: ["KARA ŞÖVALYE", "THE DARK KNIGHT"] },
+  { emojis: "🧙‍♂️💍🌋", catKey: "emoji_cat_movie", answer: "YÜZÜKLERİN EFENDİSİ", aliases: ["LORD OF THE RINGS"] },
+  { emojis: "⚡👓🪄🏰", catKey: "emoji_cat_movie", answer: "HARRY POTTER", aliases: [] },
+  { emojis: "❄️👸⛄", catKey: "emoji_cat_movie", answer: "KARLAR ÜLKESİ", aliases: ["FROZEN"] },
+  { emojis: "🐠🔍🌊", catKey: "emoji_cat_movie", answer: "KAYIP BALIK NEMO", aliases: ["FINDING NEMO", "NEMO"] },
+  { emojis: "🦖🏞️🧬", catKey: "emoji_cat_movie", answer: "JURASSIC PARK", aliases: ["JURA PARKI"] },
+  { emojis: "🤖🌱🚀", catKey: "emoji_cat_movie", answer: "WALL E", aliases: ["WALLE", "VOL İ"] },
+  { emojis: "🎈🏠👴👦", catKey: "emoji_cat_movie", answer: "YUKARI BAK", aliases: ["UP"] },
+  { emojis: "🐼🥋🍜", catKey: "emoji_cat_movie", answer: "KUNG FU PANDA", aliases: [] },
+  { emojis: "🦑🚦💰", catKey: "emoji_cat_movie", answer: "SQUID GAME", aliases: ["KALAMAR OYUNU"] },
+  { emojis: "🎭🏦🔴🇪🇸", catKey: "emoji_cat_movie", answer: "LA CASA DE PAPEL", aliases: ["MONEY HEIST"] },
+  { emojis: "💊🕶️💻🟩", catKey: "emoji_cat_movie", answer: "MATRIX", aliases: ["THE MATRIX", "MATRİX"] },
+  { emojis: "🏴‍☠️🧭🚢💀", catKey: "emoji_cat_movie", answer: "KARAYİP KORSANLARI", aliases: ["PIRATES OF THE CARIBBEAN"] },
+  { emojis: "🐀👨‍🍳🍲🇫🇷", catKey: "emoji_cat_movie", answer: "RATATOUILLE", aliases: ["RATATUY"] },
+  { emojis: "🧞‍♂️🪔🐒🕌", catKey: "emoji_cat_movie", answer: "ALADDİN", aliases: ["ALADDIN", "ALAADDİN"] },
+  { emojis: "😴💭🌀🏙️", catKey: "emoji_cat_movie", answer: "BAŞLANGIÇ", aliases: ["INCEPTION"] },
+  { emojis: "🚀🕳️⏳🌽", catKey: "emoji_cat_movie", answer: "YILDIZLARARASI", aliases: ["INTERSTELLAR"] },
+  { emojis: "👁️💧🌊", catKey: "emoji_cat_idiom", answer: "GÖZYAŞI", aliases: ["GÖZ YAŞI"] },
+  { emojis: "🔥🍽️🌶️", catKey: "emoji_cat_food", answer: "ACILI EZME", aliases: ["ACI BİBER"] },
+  { emojis: "☕🔮👀", catKey: "emoji_cat_life", answer: "KAHVE FALI", aliases: ["FAL"] },
+  { emojis: "🌧️☀️🌈", catKey: "emoji_cat_life", answer: "GÖKKUŞAĞI", aliases: ["RAINBOW"] },
+  { emojis: "🦷🧚‍♀️🪙🛏️", catKey: "emoji_cat_life", answer: "DİŞ PERİSİ", aliases: ["TOOTH FAIRY"] },
+  { emojis: "🍯🐝🌸", catKey: "emoji_cat_food", answer: "BAL ARISI", aliases: ["ARI"] },
+  { emojis: "🌙⭐🇹🇷", catKey: "emoji_cat_place", answer: "TÜRKİYE", aliases: ["TÜRK BAYRAĞI", "TURKEY"] },
+  { emojis: "🗼🥐🧀🎨", catKey: "emoji_cat_place", answer: "PARİS", aliases: ["FRANSA", "PARIS"] },
+  { emojis: "🍕🏛️🛵🎭", catKey: "emoji_cat_place", answer: "İTALYA", aliases: ["ROMA", "ITALY"] },
+  { emojis: "🍣🗾🌸🗻", catKey: "emoji_cat_place", answer: "JAPONYA", aliases: ["TOKYO", "JAPAN"] },
+  { emojis: "🐪🏜️🔺🌴", catKey: "emoji_cat_place", answer: "MISIR", aliases: ["PİRAMİTLER", "EGYPT"] },
+  { emojis: "🌉🕌🐟🌷", catKey: "emoji_cat_place", answer: "İSTANBUL", aliases: ["ISTANBUL"] },
+  { emojis: "🎈🏜️🧚🐎", catKey: "emoji_cat_place", answer: "KAPADOKYA", aliases: ["NEVŞEHİR", "CAPPADOCIA"] },
+  { emojis: "🗽🚕🍔🏙️", catKey: "emoji_cat_place", answer: "NEW YORK", aliases: ["AMERİKA", "ABD"] },
+  { emojis: "🫖🧀🫒🥚", catKey: "emoji_cat_food", answer: "SERPME KAHVALTI", aliases: ["KAHVALTI", "TÜRK KAHVALTISI"] },
+  { emojis: "🥙🔥🍅🧅", catKey: "emoji_cat_food", answer: "DÖNER", aliases: ["İSKENDER", "KEBAP"] },
+  { emojis: "🥟🧄🥣🇹🇷", catKey: "emoji_cat_food", answer: "MANTI", aliases: ["KAYSERİ MANTISI"] },
+  { emojis: "🍉🧀🍞☀️", catKey: "emoji_cat_food", answer: "KARPUZ PEYNİR", aliases: ["KARPUZ"] },
+  { emojis: "🧊☕🥛🥤", catKey: "emoji_cat_food", answer: "SOĞUK KAHVE", aliases: ["ICED COFFEE", "ICE LATTE"] },
+  { emojis: "🎂🕯️🎁🎉", catKey: "emoji_cat_life", answer: "DOĞUM GÜNÜ", aliases: ["İYİ Kİ DOĞDUN", "BIRTHDAY"] },
+  { emojis: "💍👰🤵💐", catKey: "emoji_cat_life", answer: "EVLİLİK TEKLİFİ", aliases: ["DÜĞÜN", "NİKAH"] },
+  { emojis: "⏰😴🛌🔁", catKey: "emoji_cat_life", answer: "ALARMI ERTELEMEK", aliases: ["UYUYA KALMAK", "ALARM"] },
+  { emojis: "🔋1️⃣😱🔌", catKey: "emoji_cat_life", answer: "ŞARJ BİTİYOR", aliases: ["DÜŞÜK PİL", "ŞARJ"] },
+  { emojis: "👀❤️⚡", catKey: "emoji_cat_idiom", answer: "İLK GÖRÜŞTE AŞK", aliases: ["YILDIRIM AŞKI"] },
+  { emojis: "🐘🏪💥🏺", catKey: "emoji_cat_idiom", answer: "ÇAM DEVİRMEK", aliases: ["SAKARLIK"] },
+  { emojis: "👂🔔🗣️", catKey: "emoji_cat_idiom", answer: "KULAĞI ÇINLAMAK", aliases: ["KULAK ÇINLAMASI"] },
+  { emojis: "🧊🫠🔥😅", catKey: "emoji_cat_idiom", answer: "BUZLAR ERİDİ", aliases: ["BUZLARI ERİTMEK"] },
+  { emojis: "🦋🤰💓", catKey: "emoji_cat_idiom", answer: "KARNINDA KELEBEKLER UÇUŞMAK", aliases: ["HEYECAN", "AŞIK OLMAK"] },
+  { emojis: "🌙🦉💻☕", catKey: "emoji_cat_life", answer: "GECE KUŞU", aliases: ["UYKUSUZLUK"] },
+  { emojis: "🎧🏃‍♂️💨🔥", catKey: "emoji_cat_life", answer: "SABAH KOŞUSU", aliases: ["KARDİYO", "ANTRENMAN"] },
+  { emojis: "🍿🛋️📺🌙", catKey: "emoji_cat_life", answer: "FİLM GECESİ", aliases: ["SİNEMA KEYFİ"] },
+  { emojis: "🏕️🔥🌌🎸", catKey: "emoji_cat_life", answer: "KAMP ATEŞİ", aliases: ["KAMP"] },
+  { emojis: "✈️🧳🛂🌍", catKey: "emoji_cat_life", answer: "DÜNYA TURU", aliases: ["YURT DIŞI TATİLİ", "SEYAHAT"] },
+  { emojis: "🎮🕹️🏆👾", catKey: "emoji_cat_life", answer: "BİLGİSAYAR OYUNU", aliases: ["VIDEO OYUNU", "GAMING"] },
+  { emojis: "🎤🎶💃🪩", catKey: "emoji_cat_music", answer: "KARAOKE", aliases: ["KONSER", "DİSKO"] },
+  { emojis: "🎸🔥🤘🎤", catKey: "emoji_cat_music", answer: "ROCK KONSERİ", aliases: ["ROCK MÜZİK"] },
+  { emojis: "🎹🎼🌙✨", catKey: "emoji_cat_music", answer: "AY IŞIĞI SONATI", aliases: ["PİYANO"] },
+  { emojis: "🌞🌻🏖️🍦", catKey: "emoji_cat_life", answer: "YAZ TATİLİ", aliases: ["TATİL"] },
+  { emojis: "⛄🧣🧤❄️", catKey: "emoji_cat_life", answer: "KARDAN ADAM", aliases: ["KIŞ TATİLİ"] },
+  { emojis: "🕵️‍♂️🔍👣🧩", catKey: "emoji_cat_movie", answer: "SHERLOCK HOLMES", aliases: ["DEDEKTİF"] },
+];
+
+// --- HIZLI DÜELLO (4 ŞIKLI BİLGİ ARENASI) SORU BANKASI ---
+const DUELLO_QUESTIONS = [
+  { catKey: "duel_cat_geo", q: "Dünya'nın yüzölçümü bakımından en büyük okyanusu hangisidir?", options: ["Atlas Okyanusu", "Pasifik (Büyük) Okyanus", "Hint Okyanusu", "Arktik Okyanusu"], a: 1 },
+  { catKey: "duel_cat_sci", q: "Güneş sistemimizde 'Kızıl Gezegen' olarak bilinen gezegen hangisidir?", options: ["Venüs", "Jüpiter", "Mars", "Satürn"], a: 2 },
+  { catKey: "duel_cat_gen", q: "Mona Lisa tablosunu hangi ünlü ressam yapmıştır?", options: ["Pablo Picasso", "Vincent van Gogh", "Michelangelo", "Leonardo da Vinci"], a: 3 },
+  { catKey: "duel_cat_sci", q: "Altın elementinin periyodik tablodaki sembolü nedir?", options: ["Ag", "Au", "Fe", "Gd"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Türkiye'nin en büyük tatlı su gölü hangisidir?", options: ["Van Gölü", "Tuz Gölü", "Beyşehir Gölü", "Eğirdir Gölü"], a: 2 },
+  { catKey: "duel_cat_sport", q: "Bir futbol maçında sahada toplam kaç oyuncu (iki takım dahil) başlar?", options: ["18", "20", "22", "24"], a: 2 },
+  { catKey: "duel_cat_pop", q: "'Yüzüklerin Efendisi' serisinde Tek Yüzük'ü yok etmekle görevli Hobbit kimdir?", options: ["Samwise", "Frodo Baggins", "Bilbo Baggins", "Pippin"], a: 1 },
+  { catKey: "duel_cat_sci", q: "İnsan vücudundaki en büyük iç organ hangisidir?", options: ["Kalp", "Karaciğer", "Akciğer", "Böbrek"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Japonya'nın başkenti neresidir?", options: ["Kyoto", "Osaka", "Tokyo", "Seul"], a: 2 },
+  { catKey: "duel_cat_gen", q: "Satrançta sadece 'L' şeklinde hareket edebilen taş hangisidir?", options: ["Fil", "Kale", "At", "Vezir"], a: 2 },
+  { catKey: "duel_cat_sci", q: "Suyun deniz seviyesinde donma noktası kaç Kelvin'dir?", options: ["0 K", "100 K", "273 K", "373 K"], a: 2 },
+  { catKey: "duel_cat_geo", q: "Hangi ülke hem Asya hem Avrupa kıtasında toprağa sahiptir?", options: ["Yunanistan", "Mısır", "Kazakistan", "İran"], a: 2 },
+  { catKey: "duel_cat_pop", q: "Harry Potter evreninde büyücülük okulunun adı nedir?", options: ["Narnia", "Hogwarts", "Mordor", "Asgard"], a: 1 },
+  { catKey: "duel_cat_sport", q: "Olimpiyat halkalarında toplam kaç halka vardır?", options: ["4", "5", "6", "7"], a: 1 },
+  { catKey: "duel_cat_sci", q: "Elmas hangi elementin saf kristal halidir?", options: ["Silisyum", "Karbon", "Kuvars", "Titanyum"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Avustralya'nın başkenti neresidir?", options: ["Sidney", "Melbourne", "Canberra", "Perth"], a: 2 },
+  { catKey: "duel_cat_gen", q: "İstiklal Marşı'mızın bestecisi kimdir?", options: ["Mehmet Akif Ersoy", "Osman Zeki Üngör", "Cemal Reşit Rey", "Adnan Saygun"], a: 1 },
+  { catKey: "duel_cat_sci", q: "Hangi hayvan uçabilen tek memelidir?", options: ["Uçan sincap", "Yarasa", "Devekuşu", "Penguen"], a: 1 },
+  { catKey: "duel_cat_pop", q: "Dünyanın en çok satılan video oyunlarından 'Minecraft'ın ana karakterinin varsayılan adı nedir?", options: ["Alex", "Steve", "Mario", "Link"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Göbeklitepe hangi ilimizin sınırları içindedir?", options: ["Gaziantep", "Mardin", "Şanlıurfa", "Adıyaman"], a: 2 },
+  { catKey: "duel_cat_sci", q: "Işık hızı saniyede yaklaşık kaç bin kilometredir?", options: ["30 bin", "150 bin", "300 bin", "600 bin"], a: 2 },
+  { catKey: "duel_cat_sport", q: "Basketbolda serbest atış çizgisinden atılan basket kaç puan değerindedir?", options: ["1", "2", "3", "4"], a: 0 },
+  { catKey: "duel_cat_gen", q: "Telefonu icat eden bilim insanı kimdir?", options: ["Thomas Edison", "Nikola Tesla", "Alexander Graham Bell", "Guglielmo Marconi"], a: 2 },
+  { catKey: "duel_cat_geo", q: "Brezilya'da resmi olarak konuşulan dil hangisidir?", options: ["İspanyolca", "Portekizce", "Fransızca", "İngilizce"], a: 1 },
+  { catKey: "duel_cat_pop", q: "Marvel evreninde 'Iron Man' karakterinin gerçek adı nedir?", options: ["Steve Rogers", "Bruce Wayne", "Tony Stark", "Peter Parker"], a: 2 },
+  { catKey: "duel_cat_sci", q: "Dünya atmosferinde en yüksek oranda bulunan gaz hangisidir?", options: ["Oksijen", "Karbondioksit", "Azot (Nitrojen)", "Hidrojen"], a: 2 },
+  { catKey: "duel_cat_geo", q: "Pamukkale Travertenleri hangi ilimizdedir?", options: ["Aydın", "Denizli", "Muğla", "Burdur"], a: 1 },
+  { catKey: "duel_cat_gen", q: "Bir yılda kaç hafta tam olarak vardır (artık günler hariç)?", options: ["48", "50", "52", "54"], a: 2 },
+  { catKey: "duel_cat_sport", q: "Teniste '0' puanı ifade etmek için kullanılan terim nedir?", options: ["Zero", "Deuce", "Love", "Ace"], a: 2 },
+  { catKey: "duel_cat_sci", q: "Hangi gezegen halkalarıyla en meşhur olan gezegendir?", options: ["Uranüs", "Neptün", "Satürn", "Merkür"], a: 2 },
+  { catKey: "duel_cat_pop", q: "'Suç ve Ceza' romanının yazarı kimdir?", options: ["Lev Tolstoy", "Fyodor Dostoyevski", "Anton Çehov", "Maksim Gorki"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Dünyanın en uzun nehri olarak kabul edilen iki nehirden Afrika'da olanı hangisidir?", options: ["Amazon", "Nil", "Kongo", "Nijer"], a: 1 },
+  { catKey: "duel_cat_gen", q: "Mors alfabesinde 'SOS' sinyali nasıl kodlanır?", options: ["••• ——— •••", "——— ••• ———", "•—• —•— •—•", "••• ••• •••"], a: 0 },
+  { catKey: "duel_cat_sci", q: "Hangi kan grubu 'genel alıcı' olarak bilinir?", options: ["0 Rh-", "A Rh+", "AB Rh+", "B Rh-"], a: 2 },
+  { catKey: "duel_cat_geo", q: "Kanada'nın bayrağında hangi ağacın yaprağı bulunur?", options: ["Meşe", "Çınar", "Akçaağaç", "Sedir"], a: 2 },
+  { catKey: "duel_cat_pop", q: "'Hababam Sınıfı' eserinin yazarı kimdir?", options: ["Aziz Nesin", "Rıfat Ilgaz", "Yaşar Kemal", "Haldun Taner"], a: 1 },
+  { catKey: "duel_cat_sport", q: "Formula 1 yarışlarında yarışı bitiren bayrak hangisidir?", options: ["Yeşil Bayrak", "Sarı Bayrak", "Damalı Bayrak", "Mavi Bayrak"], a: 2 },
+  { catKey: "duel_cat_sci", q: "DNA'nın çift sarmal yapısında Adenin (A) karşısına hangi baz gelir?", options: ["Guanin", "Sitozin", "Timin", "Urasil"], a: 2 },
+  { catKey: "duel_cat_geo", q: "Sümela Manastırı hangi ilimizdedir?", options: ["Rize", "Trabzon", "Artvin", "Giresun"], a: 1 },
+  { catKey: "duel_cat_gen", q: "Bir asır (yüzyıl) kaç saniye değil, kaç aydan oluşur?", options: ["600", "1000", "1200", "2400"], a: 2 },
+  { catKey: "duel_cat_pop", q: "Star Wars serisinde 'Ben senin babanım' repliğiyle ünlü karakter kimdir?", options: ["Obi-Wan Kenobi", "Darth Vader", "Yoda", "Kylo Ren"], a: 1 },
+  { catKey: "duel_cat_sci", q: "Güneş'e en yakın gezegen hangisidir?", options: ["Venüs", "Merkür", "Mars", "Dünya"], a: 1 },
+  { catKey: "duel_cat_geo", q: "İtalya haritada hangi nesneye benzetilir?", options: ["Şapka", "Çizme", "Yelpaze", "Üçgen"], a: 1 },
+  { catKey: "duel_cat_sport", q: "Voleybolda bir takım bir sette (tie-break hariç) en az kaç sayıya ulaşınca seti kazanır?", options: ["15", "21", "25", "30"], a: 2 },
+  { catKey: "duel_cat_gen", q: "Gökkuşağının en dış (en üst) şeridinde hangi renk yer alır?", options: ["Mor", "Mavi", "Yeşil", "Kırmızı"], a: 3 },
+  { catKey: "duel_cat_sci", q: "Bukalemunlar öncelikli olarak neden renk değiştirir?", options: ["Sadece gizlenmek için", "Duygu durumu ve ısı kontrolü için", "Uyudukları için", "Acıktıkları için"], a: 1 },
+  { catKey: "duel_cat_geo", q: "Machu Picchu antik kenti hangi ülkededir?", options: ["Meksika", "Şili", "Peru", "Kolombiya"], a: 2 },
+  { catKey: "duel_cat_pop", q: "'Kürk Mantolu Madonna' romanının yazarı kimdir?", options: ["Sabahattin Ali", "Oğuz Atay", "Orhan Pamuk", "Ahmet Hamdi Tanpınar"], a: 0 },
+];
+
+// --- KİM DAHA ÇOK? (UYUM & İTİRAF) SORU BANKASI ---
+const IKILEM_QUESTIONS = [
+  "Kim sabah alarmı 5 kere erteleyip yine de geç kalır? ⏰",
+  "Tartışmada haksız olduğunu anlasa bile kim son sözü söylemeye çalışır? 🗣️",
+  "Zombi istilası çıksa kim ilk 10 dakikada elenir? 🧟",
+  "Kim mesajı okuyup içinden cevap verip yazmayı tamamen unutur? 📱",
+  "Issız bir adaya düşseniz kim liderliği ele alır? 🏝️",
+  "Kim gece saat 02:00'de gizlice mutfağa atıştırmaya gider? 🍕",
+  "Kim sürpriz saklamayı hiç beceremez ve hemen ağzından kaçırır? 🎁",
+  "Kim film izlerken daha 15. dakikada uyuyakalır? 😴",
+  "Kim alışverişe 'sadece bakacağım' diye girip poşetlerle çıkar? 🛍️",
+  "Kim yol tarif ederken bile kaybolmayı başarır? 🧭",
+  "Kim acıkınca bambaşka, sinirli bir insana dönüşür? 🍔",
+  "Kim küstüğünde ilk gönül alan ve barışan taraf olur? 🫶",
+  "Kim korku filminde en ufak seste yerinden sıçrar? 😱",
+  "Kim telefonunun şarjını sürekli %1'de kullanır? 🪫",
+  "Kim dışarı çıkmak için hazırlanırken en uzun süreyi harcar? 🪞",
+  "Kim sosyal medyada eski fotoğrafları stalk'larken yanlışlıkla beğenir? 👀",
+  "Kim piyango çıksa parayı 1 ayda bitirir? 💸",
+  "Kim yemek seçme konusunda daha kaprislidir? 🍽️",
+  "Kim gülmemesi gereken ciddi bir ortamda kahkaha krizine girer? 😂",
+  "Kim araba kullanırken veya trafikte daha çok söylenir? 🚗",
+  "Kim tatil planını dakika dakika Excel gibi yapan kişidir? 📋",
+  "Kim bir sırrı mezara kadar saklayabilir? 🤫",
+  "Kim yeni tanıştığı insanlarla 5 dakikada kırk yıllık dost olur? 🤝",
+  "Kim üşengeçlik olimpiyatları olsa altın madalya alır? 🛋️",
+  "Kim doğum günlerini ve özel tarihleri unutmaya daha yatkındır? 📅",
+  "Kim mutfakta yemek yaparken ortalığı savaş alanına çevirir? 👨‍🍳",
+  "Kim duygusal bir reklamda bile gözleri dolacak kadar romantiktir? 🥺",
+  "Kim oyun kaybedince en çok mızıkçılık yapar? 🎮",
+  "Kim mesajlaşırken tek kelimelik 'tmm / ok' cevabı atıp karşı tarafı çıldırtır? 💬",
+  "Kim ünlü olma ihtimali en yüksek kişidir? 🌟",
+  "Kim soğuk havada bile 'ben üşümüyorum' diye inat eder? 🥶",
+  "Kim bir dizinin tüm sezonunu tek gecede bitirebilir? 📺",
+  "Kim arkadaş grubunun en iyi tavsiye veren terapisti gibidir? 🧠",
+  "Kim fotoğraf çekilirken 50 poz çekip sadece 1 tanesini beğenir? 📸",
+  "Kim tehlikeli bir ekstrem sporu gözünü kırpmadan dener? 🪂",
+  "Kim sipariş verirken menüye 20 dakika bakıp yine her zamankini söyler? 📜",
+  "Kim küçük bir soğuk algınlığını bile ağır hastalık gibi yaşar? 🤒",
+  "Kim hayvanları insanlardan daha çok sever? 🐾",
+  "Kim spontane gece yarısı yolculuğuna anında 'hadi gidelim!' der? 🛣️",
+  "Kim tartışma sonrası hiçbir şey olmamış gibi 'çay içelim mi?' diye gelir? ☕",
+];
 
 // --- BİL BAKALIM SORU BANKASI (Zenginleştirilmiş) ---
 const BIL_BAKALIM_QUESTIONS = [
@@ -449,6 +650,20 @@ function cancelRoomTimeout(room, handle) {
   return null;
 }
 
+function resolveEffectivePlayerId(room, socket, data) {
+  let pid = socket.userId;
+  if (
+    room &&
+    room.passPlay &&
+    data &&
+    typeof data.passPlayActingAs === "string" &&
+    data.passPlayActingAs === "passplay_" + socket.userId
+  ) {
+    pid = data.passPlayActingAs;
+  }
+  return pid;
+}
+
 function clearAllRoomTimers(room) {
   if (!room) return;
   const timerKeys = [
@@ -459,6 +674,10 @@ function clearAllRoomTimers(room) {
     "sayiTahminTimer",
     "telepatiTimer",
     "bilBakalimTimer",
+    "emojiTimer",
+    "duelloTimer",
+    "ikilemTimer",
+    "postGameTimer",
   ];
   for (const key of timerKeys) {
     if (room[key]) {
@@ -469,6 +688,10 @@ function clearAllRoomTimers(room) {
   if (Array.isArray(room.pictionaryHintTimers)) {
     room.pictionaryHintTimers.forEach((t) => clearTimeout(t));
     room.pictionaryHintTimers = [];
+  }
+  if (Array.isArray(room.emojiHintTimers)) {
+    room.emojiHintTimers.forEach((t) => clearTimeout(t));
+    room.emojiHintTimers = [];
   }
   if (room._timers) {
     for (const t of room._timers) {
@@ -951,6 +1174,44 @@ io.on("connection", (socket) => {
         Math.max(parseInt(data.targetScore, 10) || 10, 5),
         20
       ),
+      // Emoji Tahmin specific
+      emojiScores: {},
+      emojiUsedIndices: [],
+      emojiCurrentPuzzle: null,
+      emojiRevealedIndices: [],
+      emojiPersonalReveals: {},
+      emojiBoostsLeft: {},
+      emojiSolvedEntities: [],
+      emojiHintTimers: [],
+      emojiTimer: null,
+      emojiSubTurn: "p1",
+      _emojiRoundLocked: false,
+      emojiLogs: [],
+      // Hızlı Düello specific
+      duelloScores: {},
+      duelloUsedIndices: [],
+      duelloCurrentQ: null,
+      duelloAnswers: {},
+      duelloJokers: {},
+      duelloHiddenOptions: {},
+      duelloDoubleActive: {},
+      duelloStreaks: {},
+      duelloLastResult: null,
+      _duelloQuestionLocked: false,
+      duelloTimer: null,
+      // Kim Daha Çok? (İkilem) specific
+      ikilemScores: {},
+      ikilemMatchCounts: {},
+      ikilemPickCounts: {},
+      ikilemUsedIndices: [],
+      ikilemCurrentQ: null,
+      ikilemVotes: {},
+      ikilemLastResult: null,
+      _ikilemRoundLocked: false,
+      ikilemTimer: null,
+      // Interactive Rematch & Post-Game
+      rematchVotes: new Set(),
+      postGameTimer: null,
     };
 
     // --- Pass & Play desteği ---
@@ -1177,339 +1438,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    clearAllRoomTimers(room);
-    room.gameEpoch = (room.gameEpoch || 0) + 1;
-    const epoch = room.gameEpoch;
-
-    // --- IMPOSTER OYUNU ---
-    if (room.gameType === "imposter") {
-      if (room.gameMode !== "tek") {
-        socket.emit("gameError", serverT("imposter_tek", socket.lang));
-        return;
-      }
-      const activePlayers = (room.players || []).filter((p) => !p.disconnected);
-      if (activePlayers.length < 3) {
-        socket.emit("gameError", serverT("imposter_min3", socket.lang));
-        return;
-      }
-      room.gameStatus = "playing";
-      room.currentRound = 1;
-      room.roundCount = room.roundCount || 5;
-      room.roundTime = room.roundTime || 60;
-      room.imposterUsedWords = [];
-      room.imposterSubmissions1 = {};
-      room.imposterSubmissions2 = {};
-      room.imposterVotes = {};
-      room.imposterPhase = null;
-      room._imposterPhaseLock = false;
-      room.imposterScores = {};
-      room.players.forEach((p) => {
-        room.imposterScores[p.id] = 0;
-      });
-
-      io.to(roomId).emit("imposterStart", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        serverNow: Date.now(),
-      });
-
-      scheduleRoomTimeout(room, () => startImposterRound(roomId), 2000, epoch);
-      return;
-    }
-
-    // --- TEK MOD ---
-    if (room.gameMode === "tek") {
-      if (!isGameSupportedForMode(room.gameType, "tek")) {
-        socket.emit("gameError", serverT("tek_pictionary", socket.lang));
-        return;
-      }
-      const activePlayers = (room.players || []).filter((p) => !p.disconnected);
-      if (activePlayers.length < 2) {
-        socket.emit("gameError", serverT("min2_players", socket.lang));
-        return;
-      }
-
-      if (room.gameType === "bilBakalim") {
-        room.gameStatus = "playing";
-        room.bilBakalimSoloMode = true;
-        room.bilBakalimContestants = room.players.map((p) => ({
-          id: p.id,
-          username: p.username,
-          gender: p.gender,
-        }));
-        room.bilBakalimScores = {};
-        room.bilBakalimAnswers = {};
-        room.bilBakalimUsedQIndices = [];
-        room.bilBakalimLastResult = null;
-        room.bilBakalimContestants.forEach((c) => {
-          room.bilBakalimScores[c.id] = 0;
-        });
-
-        io.to(roomId).emit("bilBakalimStart", {
-          soloMode: true,
-          headToHead: true,
-          gameMode: "tek",
-          targetScore: room.bilBakalimTargetScore,
-          roundTime: room.roundTime,
-          contestants: room.bilBakalimContestants,
-          pairs: room.bilBakalimContestants.map((c) => ({
-            id: c.id,
-            teamName: c.username,
-            p1: c,
-            p2: c,
-          })),
-          serverNow: Date.now(),
-        });
-
-        scheduleRoomTimeout(
-          room,
-          () => startBilBakalimQuestion(roomId),
-          2000,
-          epoch
-        );
-        return;
-      }
-
-      // Pictionary (Tek Mod)
-      room.gameStatus = "playing";
-      room.soloPlayers = [...room.players];
-      room.currentRound = 1;
-      room.currentDrawerIndex = 0;
-      room.pictionaryScores = {};
-      room.pictionaryStrokes = [];
-      room.pictionaryLogs = [];
-      room.soloPlayers.forEach((p) => {
-        room.pictionaryScores[p.id] = 0;
-      });
-
-      io.to(roomId).emit("pictionaryStart", {
-        roundCount: room.roundCount,
-        gameMode: "tek",
-        serverNow: Date.now(),
-      });
-
-      updatePictionaryLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startPictionaryRound(roomId), 2000, epoch);
-      return;
-    }
-
-    // --- TAKIM MODU (Tabu) ---
-    if (room.gameMode === "team") {
-      if (room.gameType !== "tabu") {
-        socket.emit("gameError", serverT("tek_pictionary", socket.lang));
-        return;
-      }
-      if (
-        (room.teamGroups || []).length < 2 ||
-        room.teamGroups[0].players.length < 2 ||
-        room.teamGroups[1].players.length < 2
-      ) {
-        socket.emit("gameError", serverT("not_enough_teams", socket.lang));
-        return;
-      }
-
-      room.gameStatus = "playing";
-      room.currentRound = 1;
-      room.currentTeamGroupIndex = 0;
-      (room.teamGroups || []).forEach((g) => {
-        g.score = 0;
-        g.describerIndex = 0;
-      });
-      room.tabuScores = {};
-      room.tabuUsedWords = [];
-      room.tabuLogs = [];
-      room.tabuStreak = 0;
-
-      io.to(roomId).emit("tabuStart", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        gameMode: "team",
-        serverNow: Date.now(),
-      });
-
-      updateTabuLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startTabuTurn(roomId), 2000, epoch);
-      return;
-    }
-
-    // --- ÇİFT / DUO MODU ---
-    const validPairs = [];
-    room.teams.forEach((t) => {
-      if (t.p1 && t.p2) {
-        validPairs.push({
-          id: `pair_${t.id}`,
-          teamName: t.name,
-          p1: t.p1,
-          p2: t.p2,
-          currentTurnAttempts: 0,
-          totalAttempts: 0,
-          isEliminated: false,
-        });
-      }
-    });
-
-    const minimumPairCount = room.gameMode === "cift" ? 2 : 1;
-    if (validPairs.length < minimumPairCount) {
-      socket.emit("gameError", serverT("not_enough_teams", socket.lang));
-      return;
-    }
-
-    room.gameStatus = "playing";
-    room.pairs = validPairs;
-    room.currentPairIndex = 0;
-    room.currentRound = 1;
-
-    if (room.gameType === "pictionary") {
-      room.pictionaryScores = {};
-      room.pictionaryStrokes = [];
-      room.pictionaryLogs = [];
-      room.pictionaryDrawerToggle = 0;
-      validPairs.forEach((p) => {
-        room.pictionaryScores[p.id] = 0;
-      });
-
-      io.to(roomId).emit("pictionaryStart", {
-        roundCount: room.roundCount,
-        serverNow: Date.now(),
-      });
-
-      updatePictionaryLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startPictionaryRound(roomId), 2000, epoch);
-    } else if (room.gameType === "isimSehir") {
-      room.isimSehirScores = {};
-      room.isimSehirLogs = [];
-      room.usedLetters = [];
-      validPairs.forEach((p) => {
-        room.isimSehirScores[p.id] = 0;
-      });
-
-      io.to(roomId).emit("isimSehirStart", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        firstPair: validPairs[0],
-        serverNow: Date.now(),
-      });
-
-      updateIsimSehirLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startIsimSehirRound(roomId), 2000, epoch);
-    } else if (room.gameType === "tabu") {
-      room.tabuScores = {};
-      room.tabuLogs = [];
-      room.tabuDescriberToggle = 0;
-      room.tabuStreak = 0;
-      validPairs.forEach((p) => {
-        room.tabuScores[p.id] = 0;
-      });
-
-      io.to(roomId).emit("tabuStart", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        serverNow: Date.now(),
-      });
-
-      updateTabuLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startTabuTurn(roomId), 2000, epoch);
-    } else if (room.gameType === "sayiTahmin") {
-      room.sayiTahminSecrets = {};
-      room.sayiTahminGuesses = {};
-      room.sayiTahminPendingGuesses = {};
-      room.sayiTahminCurrentTurn = null;
-      room.sayiTahminRound = 1;
-      room.sayiTahminTieCount = 0;
-      room.sayiTahminScores = {};
-      validPairs.forEach((pair) => {
-        room.sayiTahminScores[pair.p1.id] = 0;
-        room.sayiTahminScores[pair.p2.id] = 0;
-      });
-
-      io.to(roomId).emit("sayiTahminStart", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        pairs: validPairs,
-        digitCount: room.sayiTahminDigitCount,
-        serverNow: Date.now(),
-      });
-
-      scheduleRoomTimeout(
-        room,
-        () => startSayiTahminSecretPhase(roomId),
-        1200,
-        epoch
-      );
-    } else if (room.gameType === "bilBakalim") {
-      room.bilBakalimScores = {};
-      room.bilBakalimAnswers = {};
-      room.bilBakalimUsedQIndices = [];
-      room.bilBakalimLastResult = null;
-
-      // Duo (1v1) modunda iki oyuncu birebir yarışır!
-      if (validPairs.length === 1) {
-        const pair = validPairs[0];
-        room.bilBakalimSoloMode = true;
-        room.bilBakalimContestants = [
-          { id: pair.p1.id, username: pair.p1.username, gender: pair.p1.gender },
-          { id: pair.p2.id, username: pair.p2.username, gender: pair.p2.gender },
-        ];
-        room.bilBakalimContestants.forEach((c) => {
-          room.bilBakalimScores[c.id] = 0;
-        });
-
-        io.to(roomId).emit("bilBakalimStart", {
-          soloMode: true,
-          headToHead: true,
-          gameMode: "duo",
-          targetScore: room.bilBakalimTargetScore,
-          roundTime: room.roundTime,
-          contestants: room.bilBakalimContestants,
-          pairs: room.bilBakalimContestants.map((c) => ({
-            id: c.id,
-            teamName: c.username,
-            p1: c,
-            p2: c,
-          })),
-          serverNow: Date.now(),
-        });
-      } else {
-        room.bilBakalimSoloMode = false;
-        room.bilBakalimContestants = [];
-        validPairs.forEach((pair) => {
-          room.bilBakalimScores[pair.id] = 0;
-        });
-
-        io.to(roomId).emit("bilBakalimStart", {
-          soloMode: false,
-          gameMode: room.gameMode,
-          targetScore: room.bilBakalimTargetScore,
-          roundTime: room.roundTime,
-          pairs: validPairs.map((p) => ({
-            id: p.id,
-            teamName: p.teamName,
-            p1: { id: p.p1.id, username: p.p1.username, gender: p.p1.gender },
-            p2: { id: p.p2.id, username: p.p2.username, gender: p.p2.gender },
-          })),
-          serverNow: Date.now(),
-        });
-      }
-
-      scheduleRoomTimeout(
-        room,
-        () => startBilBakalimQuestion(roomId),
-        2200,
-        epoch
-      );
-    } else {
-      // Telepati
-      room.telepatiLogs = [];
-      room.moves = {};
-      io.to(roomId).emit("gameInit", {
-        roundCount: room.roundCount,
-        roundTime: room.roundTime,
-        serverNow: Date.now(),
-      });
-
-      updateLeaderboard(roomId);
-      scheduleRoomTimeout(room, () => startTurn(roomId), 2000, epoch);
-    }
+    startRoomGame(room, socket);
   });
 
   // --- TELEPATİ: KELİME GÖNDERME ---
@@ -2328,6 +2257,173 @@ io.on("connection", (socket) => {
     }
   });
 
+  // --- LOBİ HAZIR / DÜRTME / HIZLI SOHBET / RÖVANŞ ---
+  onSafe(socket, "toggleReady", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (!room || room.gameStatus !== "waiting") return;
+    const pid = socket.userId;
+    const player = findPlayerInRoom(room, pid);
+    if (!player) return;
+    player.ready = !player.ready;
+    emitLobbyUpdate(room.id);
+    io.to(room.id).emit("playerReadyChanged", {
+      playerId: pid,
+      username: player.username,
+      ready: player.ready,
+    });
+  });
+
+  onSafe(socket, "sendNudge", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (!room) return;
+    const now = Date.now();
+    if (socket._lastNudgeAt && now - socket._lastNudgeAt < 3800) return;
+    socket._lastNudgeAt = now;
+    const pid = socket.userId;
+    const player = findPlayerInRoom(room, pid);
+    if (!player) return;
+    io.to(room.id).emit("nudgeReceived", {
+      senderId: pid,
+      username: player.username,
+    });
+  });
+
+  onSafe(socket, "sendQuickChat", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (!room) return;
+    const key = typeof data.key === "string" ? data.key.trim() : "";
+    if (!QUICK_CHAT_KEYS.has(key)) return;
+    const now = Date.now();
+    if (socket._lastQuickChatAt && now - socket._lastQuickChatAt < 1200) return;
+    socket._lastQuickChatAt = now;
+    const pid = socket.userId;
+    const player = findPlayerInRoom(room, pid);
+    if (!player) return;
+    socket.to(room.id).emit("quickChatReceived", {
+      key,
+      senderId: pid,
+      username: player.username,
+    });
+  });
+
+  onSafe(socket, "requestRematch", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (!room || room.gameStatus === "playing") return;
+    const pid = socket.userId;
+    const player = findPlayerInRoom(room, pid);
+    if (!player) return;
+
+    if (isPlayerHost(room, pid)) {
+      if (room.postGameTimer) {
+        clearTimeout(room.postGameTimer);
+        room.postGameTimer = null;
+      }
+      if (room.rematchVotes) room.rematchVotes.clear();
+      io.to(room.id).emit("rematchStarting", { hostName: player.username });
+      startRoomGame(room, socket);
+      return;
+    }
+
+    if (!room.rematchVotes) room.rematchVotes = new Set();
+    room.rematchVotes.add(pid);
+    const activeHumans = getAllPlayersInRoom(room).filter(
+      (p) => p && !p.disconnected && !String(p.id).startsWith("passplay_")
+    );
+    io.to(room.id).emit("rematchVoteUpdate", {
+      playerId: pid,
+      username: player.username,
+      count: room.rematchVotes.size,
+      total: Math.max(1, activeHumans.length),
+    });
+  });
+
+  // --- EMOJİ TAHMİN OLAYLARI ---
+  onSafe(socket, "emojiGuess", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (
+      !room ||
+      room.gameStatus !== "playing" ||
+      room.gameType !== "emojiTahmin" ||
+      room._emojiRoundLocked ||
+      !room.emojiCurrentPuzzle
+    ) {
+      return;
+    }
+    const pid = resolveEffectivePlayerId(room, socket, data);
+    handleEmojiGuess(room, socket, pid, data.guess);
+  });
+
+  onSafe(socket, "emojiUseHint", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (
+      !room ||
+      room.gameStatus !== "playing" ||
+      room.gameType !== "emojiTahmin" ||
+      room._emojiRoundLocked ||
+      !room.emojiCurrentPuzzle
+    ) {
+      return;
+    }
+    const pid = resolveEffectivePlayerId(room, socket, data);
+    handleEmojiPersonalHint(room, socket, pid);
+  });
+
+  // --- HIZLI DÜELLO OLAYLARI ---
+  onSafe(socket, "duelloAnswer", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (
+      !room ||
+      room.gameStatus !== "playing" ||
+      room.gameType !== "duello" ||
+      room._duelloQuestionLocked ||
+      !room.duelloCurrentQ
+    ) {
+      return;
+    }
+    const pid = resolveEffectivePlayerId(room, socket, data);
+    handleDuelloAnswer(room, socket, pid, data.choiceIndex);
+  });
+
+  onSafe(socket, "duelloUseJoker", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (
+      !room ||
+      room.gameStatus !== "playing" ||
+      room.gameType !== "duello" ||
+      room._duelloQuestionLocked ||
+      !room.duelloCurrentQ
+    ) {
+      return;
+    }
+    const pid = resolveEffectivePlayerId(room, socket, data);
+    handleDuelloJoker(room, socket, pid, data.type);
+  });
+
+  // --- KİM DAHA ÇOK? (İKİLEM) OLAYLARI ---
+  onSafe(socket, "ikilemVote", (rawData) => {
+    const data = rawData && typeof rawData === "object" ? rawData : {};
+    const room = getValidRoom(data.roomId);
+    if (
+      !room ||
+      room.gameStatus !== "playing" ||
+      room.gameType !== "ikilem" ||
+      room._ikilemRoundLocked ||
+      !room.ikilemCurrentQ
+    ) {
+      return;
+    }
+    const pid = resolveEffectivePlayerId(room, socket, data);
+    handleIkilemVote(room, socket, pid, data.targetId);
+  });
+
   // --- EMOJİ TEPKİLERİ ---
   onSafe(socket, "sendReaction", (rawData) => {
     const data = rawData && typeof rawData === "object" ? rawData : {};
@@ -2565,11 +2661,26 @@ function checkQuorumOnPlayerDisconnect(room) {
     ) {
       endBilBakalimQuestion(room.id);
     }
+  } else if (room.gameType === "emojiTahmin" && !room._emojiRoundLocked) {
+    checkEmojiAllSolved(room);
+  } else if (room.gameType === "duello" && !room._duelloQuestionLocked) {
+    checkDuelloAllAnswered(room);
+  } else if (room.gameType === "ikilem" && !room._ikilemRoundLocked) {
+    checkIkilemAllVoted(room);
   }
 }
 
 function computeScoreboardSnapshot(room) {
   if (!room) return [];
+  if (room.gameType === "emojiTahmin") {
+    return buildEmojiLeaderboard(room);
+  }
+  if (room.gameType === "duello") {
+    return buildDuelloLeaderboard(room);
+  }
+  if (room.gameType === "ikilem") {
+    return buildIkilemLeaderboard(room);
+  }
   if (room.gameType === "telepati") {
     return [...(room.pairs || [])]
       .sort((a, b) => a.totalAttempts - b.totalAttempts)
@@ -3008,6 +3119,96 @@ function sendRoomStateSync(room, targetSocket, pid) {
           : null,
       },
     });
+    return;
+  }
+
+  if (room.gameType === "emojiTahmin") {
+    const pz = room.emojiCurrentPuzzle;
+    const personal = (room.emojiPersonalReveals && room.emojiPersonalReveals[pid]) || [];
+    const combinedRevealed = Array.from(
+      new Set([...(room.emojiRevealedIndices || []), ...personal])
+    );
+    const entityId = getEmojiEntityIdForPlayer(room, pid);
+    targetSocket.emit("roomStateSync", {
+      ...base,
+      emojiTahmin: pz
+        ? {
+            emojis: pz.emojis,
+            catKey: pz.catKey,
+            wordHint: buildMaskedWordHint(pz.answer, combinedRevealed),
+            boostsLeft:
+              room.emojiBoostsLeft && room.emojiBoostsLeft[pid] !== undefined
+                ? room.emojiBoostsLeft[pid]
+                : 2,
+            alreadySolved: !!(
+              entityId && (room.emojiSolvedEntities || []).includes(entityId)
+            ),
+            canPlay: !!entityId,
+            subTurn: room.emojiSubTurn || "p1",
+            logs: room.emojiLogs || [],
+          }
+        : null,
+    });
+    return;
+  }
+
+  if (room.gameType === "duello") {
+    const q = room.duelloCurrentQ;
+    const activeIds = getDuelloActiveContestantIds(room);
+    const jokers = (room.duelloJokers && room.duelloJokers[pid]) || {
+      fifty: true,
+      double: true,
+    };
+    targetSocket.emit("roomStateSync", {
+      ...base,
+      duello: q
+        ? {
+            catKey: q.catKey,
+            question: q.q,
+            options: q.options,
+            questionNo: room.currentRound,
+            totalRounds: room.roundCount,
+            canPlay: activeIds.includes(pid),
+            myChoice:
+              room.duelloAnswers && room.duelloAnswers[pid]
+                ? room.duelloAnswers[pid].choiceIndex
+                : null,
+            hiddenIndices:
+              (room.duelloHiddenOptions && room.duelloHiddenOptions[pid]) || [],
+            doubleActive: !!(
+              room.duelloDoubleActive && room.duelloDoubleActive[pid]
+            ),
+            jokers,
+            streak: (room.duelloStreaks && room.duelloStreaks[pid]) || 0,
+            lockedPlayerIds: Object.keys(room.duelloAnswers || {}),
+            lastResult: room._duelloQuestionLocked
+              ? room.duelloLastResult
+              : null,
+          }
+        : null,
+    });
+    return;
+  }
+
+  if (room.gameType === "ikilem") {
+    const candidates = getIkilemCandidatesForPlayer(room, pid);
+    targetSocket.emit("roomStateSync", {
+      ...base,
+      ikilem: room.ikilemCurrentQ
+        ? {
+            question: room.ikilemCurrentQ,
+            round: room.currentRound,
+            totalRounds: room.roundCount,
+            gameMode: room.gameMode,
+            candidates,
+            canPlay: candidates.length > 0 && isIkilemVoter(room, pid),
+            myVote: (room.ikilemVotes && room.ikilemVotes[pid]) || null,
+            votedPlayerIds: Object.keys(room.ikilemVotes || {}),
+            compatibilityPct: getMyPairCompatibilityPct(room, pid),
+            lastResult: room._ikilemRoundLocked ? room.ikilemLastResult : null,
+          }
+        : null,
+    });
   }
 }
 
@@ -3252,10 +3453,1506 @@ function endBilBakalimGame(roomId, reason) {
     ranking: sorted,
   });
 
-  scheduleRoomTimeout(room, () => {
+  room.postGameTimer = scheduleRoomTimeout(room, () => {
     room.gameStatus = "waiting";
     emitBackToSelect(roomId);
   }, 5500);
+}
+
+// ============ OYUN BAŞLATMA MERKEZİ (startGame & Rövanş ortak) ============
+
+function schedulePostGameReturn(room, delayMs = 6000) {
+  if (!room) return;
+  if (room.postGameTimer) clearTimeout(room.postGameTimer);
+  room.postGameTimer = scheduleRoomTimeout(room, () => {
+    room.postGameTimer = null;
+    room.gameStatus = "waiting";
+    emitBackToSelect(room.id);
+  }, delayMs);
+}
+
+function startRoomGame(room, socket) {
+  if (!room || room.gameStatus === "playing") return;
+  const roomId = room.id;
+
+  clearAllRoomTimers(room);
+  if (room.rematchVotes) room.rematchVotes.clear();
+  getAllPlayersInRoom(room).forEach((p) => {
+    if (p) p.ready = false;
+  });
+
+  room.gameEpoch = (room.gameEpoch || 0) + 1;
+  const epoch = room.gameEpoch;
+
+  // --- IMPOSTER OYUNU ---
+  if (room.gameType === "imposter") {
+    if (room.gameMode !== "tek") {
+      if (socket) socket.emit("gameError", serverT("imposter_tek", socket.lang));
+      return;
+    }
+    const activePlayers = (room.players || []).filter((p) => !p.disconnected);
+    if (activePlayers.length < 3) {
+      if (socket) socket.emit("gameError", serverT("imposter_min3", socket.lang));
+      return;
+    }
+    room.gameStatus = "playing";
+    room.currentRound = 1;
+    room.roundCount = room.roundCount || 5;
+    room.roundTime = room.roundTime || 60;
+    room.imposterUsedWords = [];
+    room.imposterSubmissions1 = {};
+    room.imposterSubmissions2 = {};
+    room.imposterVotes = {};
+    room.imposterPhase = null;
+    room._imposterPhaseLock = false;
+    room.imposterScores = {};
+    room.players.forEach((p) => {
+      room.imposterScores[p.id] = 0;
+    });
+
+    io.to(roomId).emit("imposterStart", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      serverNow: Date.now(),
+    });
+
+    scheduleRoomTimeout(room, () => startImposterRound(roomId), 1800, epoch);
+    return;
+  }
+
+  // --- TEK MOD ---
+  if (room.gameMode === "tek") {
+    if (!isGameSupportedForMode(room.gameType, "tek")) {
+      if (socket) socket.emit("gameError", serverT("tek_pictionary", socket.lang));
+      return;
+    }
+    const activePlayers = (room.players || []).filter((p) => !p.disconnected);
+    if (activePlayers.length < 2) {
+      if (socket) socket.emit("gameError", serverT("min2_players", socket.lang));
+      return;
+    }
+
+    if (room.gameType === "emojiTahmin") {
+      initEmojiTahminGame(room, epoch);
+      return;
+    }
+    if (room.gameType === "duello") {
+      initDuelloGame(room, epoch);
+      return;
+    }
+    if (room.gameType === "ikilem") {
+      initIkilemGame(room, epoch);
+      return;
+    }
+
+    if (room.gameType === "bilBakalim") {
+      room.gameStatus = "playing";
+      room.bilBakalimSoloMode = true;
+      room.bilBakalimContestants = room.players.map((p) => ({
+        id: p.id,
+        username: p.username,
+        gender: p.gender,
+      }));
+      room.bilBakalimScores = {};
+      room.bilBakalimAnswers = {};
+      room.bilBakalimUsedQIndices = [];
+      room.bilBakalimLastResult = null;
+      room.bilBakalimContestants.forEach((c) => {
+        room.bilBakalimScores[c.id] = 0;
+      });
+
+      io.to(roomId).emit("bilBakalimStart", {
+        soloMode: true,
+        headToHead: true,
+        gameMode: "tek",
+        targetScore: room.bilBakalimTargetScore,
+        roundTime: room.roundTime,
+        contestants: room.bilBakalimContestants,
+        pairs: room.bilBakalimContestants.map((c) => ({
+          id: c.id,
+          teamName: c.username,
+          p1: c,
+          p2: c,
+        })),
+        serverNow: Date.now(),
+      });
+
+      scheduleRoomTimeout(
+        room,
+        () => startBilBakalimQuestion(roomId),
+        1800,
+        epoch
+      );
+      return;
+    }
+
+    // Pictionary (Tek Mod)
+    room.gameStatus = "playing";
+    room.soloPlayers = [...room.players];
+    room.currentRound = 1;
+    room.currentDrawerIndex = 0;
+    room.pictionaryScores = {};
+    room.pictionaryStrokes = [];
+    room.pictionaryLogs = [];
+    room.soloPlayers.forEach((p) => {
+      room.pictionaryScores[p.id] = 0;
+    });
+
+    io.to(roomId).emit("pictionaryStart", {
+      roundCount: room.roundCount,
+      gameMode: "tek",
+      serverNow: Date.now(),
+    });
+
+    updatePictionaryLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startPictionaryRound(roomId), 1800, epoch);
+    return;
+  }
+
+  // --- TAKIM MODU (Tabu / Emoji Tahmin / Hızlı Düello) ---
+  if (room.gameMode === "team") {
+    if (!isGameSupportedForMode(room.gameType, "team")) {
+      if (socket) socket.emit("gameError", serverT("tek_pictionary", socket.lang));
+      return;
+    }
+    if (
+      (room.teamGroups || []).length < 2 ||
+      room.teamGroups[0].players.length < 2 ||
+      room.teamGroups[1].players.length < 2
+    ) {
+      if (socket) socket.emit("gameError", serverT("not_enough_teams", socket.lang));
+      return;
+    }
+
+    (room.teamGroups || []).forEach((g) => {
+      g.score = 0;
+      g.describerIndex = 0;
+    });
+
+    if (room.gameType === "emojiTahmin") {
+      initEmojiTahminGame(room, epoch);
+      return;
+    }
+    if (room.gameType === "duello") {
+      initDuelloGame(room, epoch);
+      return;
+    }
+
+    room.gameStatus = "playing";
+    room.currentRound = 1;
+    room.currentTeamGroupIndex = 0;
+    room.tabuScores = {};
+    room.tabuUsedWords = [];
+    room.tabuLogs = [];
+    room.tabuStreak = 0;
+
+    io.to(roomId).emit("tabuStart", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      gameMode: "team",
+      serverNow: Date.now(),
+    });
+
+    updateTabuLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startTabuTurn(roomId), 1800, epoch);
+    return;
+  }
+
+  // --- ÇİFT / DUO MODU ---
+  const validPairs = [];
+  room.teams.forEach((t) => {
+    if (t.p1 && t.p2) {
+      validPairs.push({
+        id: `pair_${t.id}`,
+        teamName: t.name,
+        p1: t.p1,
+        p2: t.p2,
+        currentTurnAttempts: 0,
+        totalAttempts: 0,
+        isEliminated: false,
+      });
+    }
+  });
+
+  const minimumPairCount = room.gameMode === "cift" ? 2 : 1;
+  if (validPairs.length < minimumPairCount) {
+    if (socket) socket.emit("gameError", serverT("not_enough_teams", socket.lang));
+    return;
+  }
+
+  room.gameStatus = "playing";
+  room.pairs = validPairs;
+  room.currentPairIndex = 0;
+  room.currentRound = 1;
+
+  if (room.gameType === "emojiTahmin") {
+    initEmojiTahminGame(room, epoch);
+    return;
+  }
+  if (room.gameType === "duello") {
+    initDuelloGame(room, epoch);
+    return;
+  }
+  if (room.gameType === "ikilem") {
+    initIkilemGame(room, epoch);
+    return;
+  }
+
+  if (room.gameType === "pictionary") {
+    room.pictionaryScores = {};
+    room.pictionaryStrokes = [];
+    room.pictionaryLogs = [];
+    room.pictionaryDrawerToggle = 0;
+    validPairs.forEach((p) => {
+      room.pictionaryScores[p.id] = 0;
+    });
+
+    io.to(roomId).emit("pictionaryStart", {
+      roundCount: room.roundCount,
+      serverNow: Date.now(),
+    });
+
+    updatePictionaryLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startPictionaryRound(roomId), 1800, epoch);
+  } else if (room.gameType === "isimSehir") {
+    room.isimSehirScores = {};
+    room.isimSehirLogs = [];
+    room.usedLetters = [];
+    validPairs.forEach((p) => {
+      room.isimSehirScores[p.id] = 0;
+    });
+
+    io.to(roomId).emit("isimSehirStart", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      firstPair: validPairs[0],
+      serverNow: Date.now(),
+    });
+
+    updateIsimSehirLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startIsimSehirRound(roomId), 1800, epoch);
+  } else if (room.gameType === "tabu") {
+    room.tabuScores = {};
+    room.tabuLogs = [];
+    room.tabuDescriberToggle = 0;
+    room.tabuStreak = 0;
+    validPairs.forEach((p) => {
+      room.tabuScores[p.id] = 0;
+    });
+
+    io.to(roomId).emit("tabuStart", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      serverNow: Date.now(),
+    });
+
+    updateTabuLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startTabuTurn(roomId), 1800, epoch);
+  } else if (room.gameType === "sayiTahmin") {
+    room.sayiTahminSecrets = {};
+    room.sayiTahminGuesses = {};
+    room.sayiTahminPendingGuesses = {};
+    room.sayiTahminCurrentTurn = null;
+    room.sayiTahminRound = 1;
+    room.sayiTahminTieCount = 0;
+    room.sayiTahminScores = {};
+    validPairs.forEach((pair) => {
+      room.sayiTahminScores[pair.p1.id] = 0;
+      room.sayiTahminScores[pair.p2.id] = 0;
+    });
+
+    io.to(roomId).emit("sayiTahminStart", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      pairs: validPairs,
+      digitCount: room.sayiTahminDigitCount,
+      serverNow: Date.now(),
+    });
+
+    scheduleRoomTimeout(
+      room,
+      () => startSayiTahminSecretPhase(roomId),
+      1200,
+      epoch
+    );
+  } else if (room.gameType === "bilBakalim") {
+    room.bilBakalimScores = {};
+    room.bilBakalimAnswers = {};
+    room.bilBakalimUsedQIndices = [];
+    room.bilBakalimLastResult = null;
+
+    if (validPairs.length === 1) {
+      const pair = validPairs[0];
+      room.bilBakalimSoloMode = true;
+      room.bilBakalimContestants = [
+        { id: pair.p1.id, username: pair.p1.username, gender: pair.p1.gender },
+        { id: pair.p2.id, username: pair.p2.username, gender: pair.p2.gender },
+      ];
+      room.bilBakalimContestants.forEach((c) => {
+        room.bilBakalimScores[c.id] = 0;
+      });
+
+      io.to(roomId).emit("bilBakalimStart", {
+        soloMode: true,
+        headToHead: true,
+        gameMode: "duo",
+        targetScore: room.bilBakalimTargetScore,
+        roundTime: room.roundTime,
+        contestants: room.bilBakalimContestants,
+        pairs: room.bilBakalimContestants.map((c) => ({
+          id: c.id,
+          teamName: c.username,
+          p1: c,
+          p2: c,
+        })),
+        serverNow: Date.now(),
+      });
+    } else {
+      room.bilBakalimSoloMode = false;
+      room.bilBakalimContestants = [];
+      validPairs.forEach((pair) => {
+        room.bilBakalimScores[pair.id] = 0;
+      });
+
+      io.to(roomId).emit("bilBakalimStart", {
+        soloMode: false,
+        gameMode: room.gameMode,
+        targetScore: room.bilBakalimTargetScore,
+        roundTime: room.roundTime,
+        pairs: validPairs.map((p) => ({
+          id: p.id,
+          teamName: p.teamName,
+          p1: { id: p.p1.id, username: p.p1.username, gender: p.p1.gender },
+          p2: { id: p.p2.id, username: p.p2.username, gender: p.p2.gender },
+        })),
+        serverNow: Date.now(),
+      });
+    }
+
+    scheduleRoomTimeout(
+      room,
+      () => startBilBakalimQuestion(roomId),
+      1800,
+      epoch
+    );
+  } else {
+    // Telepati
+    room.telepatiLogs = [];
+    room.moves = {};
+    io.to(roomId).emit("gameInit", {
+      roundCount: room.roundCount,
+      roundTime: room.roundTime,
+      serverNow: Date.now(),
+    });
+
+    updateLeaderboard(roomId);
+    scheduleRoomTimeout(room, () => startTurn(roomId), 1800, epoch);
+  }
+}
+
+// ============ 1) EMOJİ TAHMİN OYUN MOTORU ============
+
+function getEmojiEntities(room) {
+  if (!room) return [];
+  if (room.gameMode === "tek") {
+    return (room.players || []).map((p) => ({
+      id: p.id,
+      name: p.username,
+      memberIds: [p.id],
+    }));
+  }
+  if (room.gameMode === "team") {
+    return (room.teamGroups || []).map((g) => ({
+      id: `team_${g.id}`,
+      name: g.name,
+      memberIds: (g.players || []).map((p) => p.id),
+    }));
+  }
+  if (room.gameMode === "duo" && room.pairs && room.pairs[0]) {
+    const pair = room.pairs[0];
+    return [
+      { id: pair.p1.id, name: pair.p1.username, memberIds: [pair.p1.id] },
+      { id: pair.p2.id, name: pair.p2.username, memberIds: [pair.p2.id] },
+    ];
+  }
+  return (room.pairs || [])
+    .filter((p) => !p.isEliminated)
+    .map((p) => ({
+      id: p.id,
+      name: p.teamName,
+      memberIds: [p.p1.id, p.p2.id],
+    }));
+}
+
+function getEmojiEntityIdForPlayer(room, pid) {
+  const ent = getEmojiEntities(room).find((e) => e.memberIds.includes(pid));
+  return ent ? ent.id : null;
+}
+
+function buildEmojiLeaderboard(room) {
+  return getEmojiEntities(room)
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      score: (room.emojiScores && room.emojiScores[e.id]) || 0,
+      eliminated: false,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
+function initEmojiTahminGame(room, epoch) {
+  const roomId = room.id;
+  room.gameStatus = "playing";
+  room.currentRound = 1;
+  room.roundCount = room.roundCount || 6;
+  room.roundTime = Math.max(15, room.roundTime || 25);
+  room.emojiScores = {};
+  room.emojiUsedIndices = [];
+  room.emojiCurrentPuzzle = null;
+  room.emojiRevealedIndices = [];
+  room.emojiPersonalReveals = {};
+  room.emojiBoostsLeft = {};
+  room.emojiSolvedEntities = [];
+  room.emojiLogs = [];
+  room.emojiSubTurn = "p1";
+  room._emojiRoundLocked = false;
+
+  getEmojiEntities(room).forEach((e) => {
+    room.emojiScores[e.id] = 0;
+    e.memberIds.forEach((mid) => {
+      room.emojiBoostsLeft[mid] = 2;
+    });
+  });
+
+  io.to(roomId).emit("emojiStart", {
+    roundCount: room.roundCount,
+    roundTime: room.roundTime,
+    gameMode: room.gameMode,
+    passPlay: !!room.passPlay,
+    serverNow: Date.now(),
+  });
+  io.to(roomId).emit("updateScoreboard", buildEmojiLeaderboard(room));
+  scheduleRoomTimeout(room, () => startEmojiRound(roomId), 1500, epoch);
+}
+
+function pickNextEmojiPuzzle(room) {
+  let available = EMOJI_PUZZLES.map((_, i) => i).filter(
+    (i) => !room.emojiUsedIndices.includes(i)
+  );
+  if (available.length === 0) {
+    room.emojiUsedIndices = [];
+    available = EMOJI_PUZZLES.map((_, i) => i);
+  }
+  const idx = available[Math.floor(Math.random() * available.length)];
+  room.emojiUsedIndices.push(idx);
+  return EMOJI_PUZZLES[idx];
+}
+
+function startEmojiRound(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing") return;
+
+  if (room.currentRound > room.roundCount) {
+    finishEmojiGame(roomId);
+    return;
+  }
+
+  if (Array.isArray(room.emojiHintTimers)) {
+    room.emojiHintTimers.forEach((t) => clearTimeout(t));
+  }
+  room.emojiHintTimers = [];
+  room.emojiRevealedIndices = [];
+  room.emojiPersonalReveals = {};
+  room.emojiSolvedEntities = [];
+  room._emojiRoundLocked = false;
+  room.emojiRoundStartedAt = Date.now();
+
+  const puzzle = pickNextEmojiPuzzle(room);
+  room.emojiCurrentPuzzle = puzzle;
+
+  const roundSec = room.roundTime || 25;
+  room.phaseEndsAt = Date.now() + roundSec * 1000;
+  const wordHint = buildMaskedWordHint(puzzle.answer, []);
+
+  let activeTurnName = null;
+  if (room.passPlay && room.pairs && room.pairs[0]) {
+    const pair = room.pairs[0];
+    activeTurnName =
+      room.emojiSubTurn === "p2" ? pair.p2.username : pair.p1.username;
+  }
+
+  io.to(roomId).emit("emojiRoundStart", {
+    round: room.currentRound,
+    totalRounds: room.roundCount,
+    roundTime: roundSec,
+    emojis: puzzle.emojis,
+    catKey: puzzle.catKey,
+    wordHint,
+    subTurn: room.emojiSubTurn || "p1",
+    activeTurnName,
+    phaseEndsAt: room.phaseEndsAt,
+    serverNow: Date.now(),
+  });
+
+  // Progressive automatic hints at 38% and 68% of round time
+  const letterIndices = puzzle.answer
+    .split("")
+    .map((ch, idx) => (ch !== " " ? idx : -1))
+    .filter((idx) => idx >= 0);
+
+  if (letterIndices.length >= 4) {
+    [0.38, 0.68].forEach((ratio) => {
+      const hTimer = scheduleRoomTimeout(
+        room,
+        () => {
+          if (room._emojiRoundLocked || room.emojiCurrentPuzzle !== puzzle) return;
+          const unrevealed = letterIndices.filter(
+            (i) => !room.emojiRevealedIndices.includes(i)
+          );
+          if (unrevealed.length <= 2) return;
+          const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+          room.emojiRevealedIndices.push(pick);
+          io.to(roomId).emit("emojiHintUpdate", {
+            wordHint: buildMaskedWordHint(puzzle.answer, room.emojiRevealedIndices),
+          });
+        },
+        Math.round(roundSec * 1000 * ratio)
+      );
+      if (hTimer) room.emojiHintTimers.push(hTimer);
+    });
+  }
+
+  if (room.emojiTimer) clearTimeout(room.emojiTimer);
+  room.emojiTimer = scheduleRoomTimeout(
+    room,
+    () => endEmojiRound(roomId),
+    roundSec * 1000
+  );
+}
+
+function normalizeGuessCompare(str) {
+  return normalizeTurkishWord(str, 60)
+    .replace(/[^A-Z0-9ÇĞİÖŞÜ ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function handleEmojiPersonalHint(room, socket, pid) {
+  const entityId = getEmojiEntityIdForPlayer(room, pid);
+  if (!entityId || (room.emojiSolvedEntities || []).includes(entityId)) return;
+  const left =
+    room.emojiBoostsLeft && room.emojiBoostsLeft[pid] !== undefined
+      ? room.emojiBoostsLeft[pid]
+      : 0;
+  if (left <= 0) return;
+
+  const ans = room.emojiCurrentPuzzle.answer;
+  const personal = room.emojiPersonalReveals[pid] || [];
+  const combined = new Set([...(room.emojiRevealedIndices || []), ...personal]);
+  const unrevealed = ans
+    .split("")
+    .map((ch, idx) => (ch !== " " && !combined.has(idx) ? idx : -1))
+    .filter((idx) => idx >= 0);
+  if (unrevealed.length <= 1) return;
+
+  const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+  personal.push(pick);
+  room.emojiPersonalReveals[pid] = personal;
+  room.emojiBoostsLeft[pid] = left - 1;
+
+  const updatedCombined = Array.from(
+    new Set([...(room.emojiRevealedIndices || []), ...personal])
+  );
+  socket.emit("emojiPersonalHint", {
+    wordHint: buildMaskedWordHint(ans, updatedCombined),
+    boostsLeft: room.emojiBoostsLeft[pid],
+  });
+}
+
+function handleEmojiGuess(room, socket, pid, rawGuess) {
+  const guess = normalizeGuessCompare(rawGuess);
+  if (!guess) return;
+
+  // Pass & Play: sadece sıradaki oyuncu tahmin edebilir
+  if (room.passPlay && room.pairs && room.pairs[0]) {
+    const expectedId =
+      room.emojiSubTurn === "p2" ? room.pairs[0].p2.id : room.pairs[0].p1.id;
+    if (pid !== expectedId) return;
+  }
+
+  const entityId = getEmojiEntityIdForPlayer(room, pid);
+  if (!entityId) return;
+  if (room.emojiSolvedEntities.includes(entityId)) return;
+
+  const pz = room.emojiCurrentPuzzle;
+  const targets = [pz.answer, ...(pz.aliases || [])].map(normalizeGuessCompare);
+
+  const isExact = targets.includes(guess);
+  if (!isExact) {
+    const isClose = targets.some(
+      (tStr) => tStr.length >= 4 && editDistance(guess, tStr) === 1
+    );
+    if (isClose) {
+      socket.emit("emojiCloseGuess", { guess: sanitizeString(rawGuess, 40) });
+    } else {
+      socket.emit("emojiWrongGuess", { guess: sanitizeString(rawGuess, 40) });
+    }
+    return;
+  }
+
+  // Doğru tahmin!
+  room.emojiSolvedEntities.push(entityId);
+  const order = room.emojiSolvedEntities.length;
+  const elapsedSec = (Date.now() - (room.emojiRoundStartedAt || Date.now())) / 1000;
+  const lightning = elapsedSec <= 6.5;
+  const basePts = order === 1 ? 3 : order === 2 ? 2 : 1;
+  const totalPts = basePts + (lightning ? 1 : 0);
+
+  room.emojiScores[entityId] = (room.emojiScores[entityId] || 0) + totalPts;
+  if (room.gameMode === "team") {
+    const g = (room.teamGroups || []).find((tg) => `team_${tg.id}` === entityId);
+    if (g) g.score = room.emojiScores[entityId];
+  }
+
+  const player = findPlayerInRoom(room, pid);
+  const ent = getEmojiEntities(room).find((e) => e.id === entityId);
+  const logEntry = {
+    solverName: player ? player.username : "Oyuncu",
+    entityName: ent ? ent.name : "",
+    points: totalPts,
+    lightning,
+    order,
+  };
+  room.emojiLogs = [logEntry, ...(room.emojiLogs || [])].slice(0, 15);
+
+  io.to(room.id).emit("emojiCorrectGuess", {
+    ...logEntry,
+    playerId: pid,
+    entityId,
+    answerForSolver: room.passPlay ? pz.answer : undefined,
+  });
+  io.to(room.id).emit("updateScoreboard", buildEmojiLeaderboard(room));
+
+  if (room.passPlay) {
+    endEmojiRound(room.id);
+    return;
+  }
+
+  checkEmojiAllSolved(room);
+}
+
+function checkEmojiAllSolved(room) {
+  if (!room || room._emojiRoundLocked) return;
+  const activeEntities = getEmojiEntities(room).filter((e) =>
+    e.memberIds.some((mid) => {
+      const pl = findPlayerInRoom(room, mid);
+      return pl && !pl.disconnected;
+    })
+  );
+  if (
+    activeEntities.length > 0 &&
+    activeEntities.every((e) => room.emojiSolvedEntities.includes(e.id))
+  ) {
+    endEmojiRound(room.id);
+  }
+}
+
+function endEmojiRound(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing" || room._emojiRoundLocked) return;
+  room._emojiRoundLocked = true;
+
+  if (room.emojiTimer) {
+    clearTimeout(room.emojiTimer);
+    room.emojiTimer = null;
+  }
+  if (Array.isArray(room.emojiHintTimers)) {
+    room.emojiHintTimers.forEach((t) => clearTimeout(t));
+    room.emojiHintTimers = [];
+  }
+
+  const pz = room.emojiCurrentPuzzle;
+  io.to(roomId).emit("emojiRoundEnd", {
+    answer: pz ? pz.answer : "",
+    emojis: pz ? pz.emojis : "",
+    solvedCount: (room.emojiSolvedEntities || []).length,
+    leaderboard: buildEmojiLeaderboard(room),
+  });
+
+  // Pass & Play: P1 bittiyse aynı tur içinde P2'ye yeni emoji bulmacası ver
+  if (room.passPlay && room.emojiSubTurn === "p1" && room.pairs && room.pairs[0]) {
+    room.emojiSubTurn = "p2";
+    scheduleRoomTimeout(room, () => {
+      io.to(roomId).emit("emojiPassPlayHandover", {
+        nextPlayerName: room.pairs[0].p2.username,
+      });
+      startEmojiRound(roomId);
+    }, 2400);
+    return;
+  }
+
+  room.emojiSubTurn = "p1";
+  room.currentRound++;
+  if (room.currentRound <= room.roundCount) {
+    io.to(roomId).emit("roundChanged", room.currentRound);
+    scheduleRoomTimeout(room, () => startEmojiRound(roomId), 2900);
+  } else {
+    scheduleRoomTimeout(room, () => finishEmojiGame(roomId), 2600);
+  }
+}
+
+function finishEmojiGame(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+  clearAllRoomTimers(room);
+  room.gameStatus = "finished";
+
+  const ranking = buildEmojiLeaderboard(room);
+  const top = ranking[0] || null;
+  io.to(roomId).emit("emojiGameOver", {
+    winnerName: top ? top.name : "",
+    winnerScore: top ? top.score : 0,
+    ranking,
+    canRematch: !room.passPlay,
+  });
+
+  schedulePostGameReturn(room, 7500);
+}
+
+// ============ 2) HIZLI DÜELLO (4 ŞIKLI BİLGİ ARENASI) MOTORU ============
+
+function getDuelloActiveContestantIds(room) {
+  if (!room) return [];
+  if (room.gameMode === "tek") {
+    return (room.players || []).filter((p) => !p.disconnected).map((p) => p.id);
+  }
+  if (room.gameMode === "team") {
+    return (room.teamGroups || [])
+      .flatMap((g) => g.players || [])
+      .filter((p) => !p.disconnected)
+      .map((p) => p.id);
+  }
+  return (room.pairs || [])
+    .filter((pr) => !pr.isEliminated)
+    .flatMap((pr) => [pr.p1, pr.p2])
+    .filter((p) => p && !p.disconnected)
+    .map((p) => p.id);
+}
+
+function getDuelloEntityForPlayer(room, pid) {
+  if (room.gameMode === "tek") {
+    const p = (room.players || []).find((pl) => pl.id === pid);
+    return p ? { id: p.id, name: p.username } : null;
+  }
+  if (room.gameMode === "team") {
+    const g = (room.teamGroups || []).find((tg) =>
+      (tg.players || []).some((p) => p.id === pid)
+    );
+    return g ? { id: `team_${g.id}`, name: g.name, group: g } : null;
+  }
+  if (room.gameMode === "duo" && room.pairs && room.pairs[0]) {
+    const pr = room.pairs[0];
+    if (pr.p1.id === pid) return { id: pr.p1.id, name: pr.p1.username };
+    if (pr.p2.id === pid) return { id: pr.p2.id, name: pr.p2.username };
+    return null;
+  }
+  const pr = (room.pairs || []).find(
+    (p) => !p.isEliminated && (p.p1.id === pid || p.p2.id === pid)
+  );
+  return pr ? { id: pr.id, name: pr.teamName } : null;
+}
+
+function buildDuelloLeaderboard(room) {
+  let entities = [];
+  if (room.gameMode === "tek") {
+    entities = (room.players || []).map((p) => ({ id: p.id, name: p.username }));
+  } else if (room.gameMode === "team") {
+    entities = (room.teamGroups || []).map((g) => ({
+      id: `team_${g.id}`,
+      name: g.name,
+    }));
+  } else if (room.gameMode === "duo" && room.pairs && room.pairs[0]) {
+    entities = [
+      { id: room.pairs[0].p1.id, name: room.pairs[0].p1.username },
+      { id: room.pairs[0].p2.id, name: room.pairs[0].p2.username },
+    ];
+  } else {
+    entities = (room.pairs || []).map((p) => ({
+      id: p.id,
+      name: p.teamName,
+      eliminated: !!p.isEliminated,
+    }));
+  }
+
+  return entities
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      score: (room.duelloScores && room.duelloScores[e.id]) || 0,
+      eliminated: !!e.eliminated,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
+function initDuelloGame(room, epoch) {
+  const roomId = room.id;
+  room.gameStatus = "playing";
+  room.currentRound = 1;
+  room.roundCount = room.roundCount || 7;
+  room.roundTime = Math.max(10, Math.min(45, room.roundTime || 15));
+  room.duelloScores = {};
+  room.duelloUsedIndices = [];
+  room.duelloCurrentQ = null;
+  room.duelloAnswers = {};
+  room.duelloJokers = {};
+  room.duelloHiddenOptions = {};
+  room.duelloDoubleActive = {};
+  room.duelloStreaks = {};
+  room.duelloLastResult = null;
+  room._duelloQuestionLocked = false;
+
+  buildDuelloLeaderboard(room).forEach((e) => {
+    room.duelloScores[e.id] = 0;
+  });
+  getDuelloActiveContestantIds(room).forEach((pid) => {
+    room.duelloJokers[pid] = { fifty: true, double: true };
+    room.duelloStreaks[pid] = 0;
+  });
+
+  io.to(roomId).emit("duelloStart", {
+    roundCount: room.roundCount,
+    roundTime: room.roundTime,
+    gameMode: room.gameMode,
+    passPlay: !!room.passPlay,
+    p1Name: room.passPlay && room.pairs[0] ? room.pairs[0].p1.username : null,
+    p2Name: room.passPlay && room.pairs[0] ? room.pairs[0].p2.username : null,
+    serverNow: Date.now(),
+  });
+  io.to(roomId).emit("updateScoreboard", buildDuelloLeaderboard(room));
+  scheduleRoomTimeout(room, () => startDuelloQuestion(roomId), 1500, epoch);
+}
+
+function startDuelloQuestion(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing") return;
+
+  if (room.currentRound > room.roundCount) {
+    finishDuelloGame(roomId);
+    return;
+  }
+
+  let available = DUELLO_QUESTIONS.map((_, i) => i).filter(
+    (i) => !room.duelloUsedIndices.includes(i)
+  );
+  if (available.length === 0) {
+    room.duelloUsedIndices = [];
+    available = DUELLO_QUESTIONS.map((_, i) => i);
+  }
+  const qIdx = available[Math.floor(Math.random() * available.length)];
+  room.duelloUsedIndices.push(qIdx);
+  const q = DUELLO_QUESTIONS[qIdx];
+
+  room.duelloCurrentQ = q;
+  room.duelloAnswers = {};
+  room.duelloHiddenOptions = {};
+  room.duelloDoubleActive = {};
+  room.duelloLastResult = null;
+  room._duelloQuestionLocked = false;
+  room.duelloQuestionStartedAt = Date.now();
+
+  const sec = room.roundTime || 15;
+  room.phaseEndsAt = Date.now() + sec * 1000;
+
+  io.to(roomId).emit("duelloQuestion", {
+    questionNo: room.currentRound,
+    totalRounds: room.roundCount,
+    roundTime: sec,
+    catKey: q.catKey,
+    question: q.q,
+    options: q.options,
+    phaseEndsAt: room.phaseEndsAt,
+    serverNow: Date.now(),
+  });
+
+  if (room.duelloTimer) clearTimeout(room.duelloTimer);
+  room.duelloTimer = scheduleRoomTimeout(
+    room,
+    () => endDuelloQuestion(roomId),
+    sec * 1000
+  );
+}
+
+function handleDuelloJoker(room, socket, pid, type) {
+  const activeIds = getDuelloActiveContestantIds(room);
+  if (!activeIds.includes(pid)) return;
+  if (room.duelloAnswers[pid] !== undefined) return;
+  if (!room.duelloJokers[pid]) {
+    room.duelloJokers[pid] = { fifty: true, double: true };
+  }
+
+  if (type === "fifty" && room.duelloJokers[pid].fifty) {
+    room.duelloJokers[pid].fifty = false;
+    const wrongIndices = [0, 1, 2, 3].filter(
+      (idx) => idx !== room.duelloCurrentQ.a
+    );
+    // Shuffle and drop 2 wrong options
+    wrongIndices.sort(() => Math.random() - 0.5);
+    const hidden = wrongIndices.slice(0, 2);
+    room.duelloHiddenOptions[pid] = hidden;
+    socket.emit("duelloFiftyResult", {
+      actorId: pid,
+      hiddenIndices: hidden,
+      jokers: room.duelloJokers[pid],
+    });
+  } else if (type === "double" && room.duelloJokers[pid].double) {
+    room.duelloJokers[pid].double = false;
+    room.duelloDoubleActive[pid] = true;
+    const pl = findPlayerInRoom(room, pid);
+    socket.emit("duelloJokerUpdated", {
+      actorId: pid,
+      jokers: room.duelloJokers[pid],
+      doubleActive: true,
+    });
+    io.to(room.id).emit("duelloPlayerDoubled", {
+      playerId: pid,
+      username: pl ? pl.username : "Oyuncu",
+    });
+  }
+}
+
+function handleDuelloAnswer(room, socket, pid, rawChoice) {
+  const choiceIndex = parseInt(rawChoice, 10);
+  if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex > 3) return;
+  const activeIds = getDuelloActiveContestantIds(room);
+  if (!activeIds.includes(pid)) return;
+  if (room.duelloAnswers[pid] !== undefined) return;
+
+  room.duelloAnswers[pid] = {
+    choiceIndex,
+    answeredAt: Date.now(),
+  };
+
+  const pl = findPlayerInRoom(room, pid);
+  const answeredCount = activeIds.filter(
+    (id) => room.duelloAnswers[id] !== undefined
+  ).length;
+
+  io.to(room.id).emit("duelloPlayerLocked", {
+    playerId: pid,
+    username: pl ? pl.username : "Oyuncu",
+    answeredCount,
+    totalActive: activeIds.length,
+  });
+
+  // Pass & Play: P1 kilitledikten sonra P2 için süreyi tazele
+  if (
+    room.passPlay &&
+    room.pairs &&
+    room.pairs[0] &&
+    pid === room.pairs[0].p1.id &&
+    room.duelloAnswers[room.pairs[0].p2.id] === undefined
+  ) {
+    const extraMs = (room.roundTime + 12) * 1000;
+    room.phaseEndsAt = Date.now() + extraMs;
+    room.duelloQuestionStartedAt = Date.now();
+    if (room.duelloTimer) clearTimeout(room.duelloTimer);
+    room.duelloTimer = scheduleRoomTimeout(
+      room,
+      () => endDuelloQuestion(room.id),
+      extraMs
+    );
+    socket.emit("duelloPassPlaySwitch", {
+      nextPlayerName: room.pairs[0].p2.username,
+      roundTime: room.roundTime,
+      phaseEndsAt: room.phaseEndsAt,
+      serverNow: Date.now(),
+    });
+    return;
+  }
+
+  checkDuelloAllAnswered(room);
+}
+
+function checkDuelloAllAnswered(room) {
+  if (!room || room._duelloQuestionLocked) return;
+  const activeIds = getDuelloActiveContestantIds(room);
+  if (
+    activeIds.length > 0 &&
+    activeIds.every((id) => room.duelloAnswers[id] !== undefined)
+  ) {
+    endDuelloQuestion(room.id);
+  }
+}
+
+function endDuelloQuestion(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing" || room._duelloQuestionLocked) return;
+  room._duelloQuestionLocked = true;
+
+  if (room.duelloTimer) {
+    clearTimeout(room.duelloTimer);
+    room.duelloTimer = null;
+  }
+
+  const q = room.duelloCurrentQ;
+  const correctIdx = q ? q.a : 0;
+  const totalMs = Math.max(1000, (room.roundTime || 15) * 1000);
+  const activeIds = getDuelloActiveContestantIds(room);
+  const playerResults = [];
+
+  activeIds.forEach((pid) => {
+    const pl = findPlayerInRoom(room, pid);
+    const ans = room.duelloAnswers[pid];
+    const ent = getDuelloEntityForPlayer(room, pid);
+    const doubled = !!(room.duelloDoubleActive && room.duelloDoubleActive[pid]);
+    let delta = 0;
+    let isCorrect = false;
+
+    if (ans && ans.choiceIndex === correctIdx) {
+      isCorrect = true;
+      const elapsed = Math.max(
+        0,
+        (ans.answeredAt || Date.now()) - (room.duelloQuestionStartedAt || Date.now())
+      );
+      const speedBonus = Math.max(
+        1,
+        Math.min(10, Math.round(((totalMs - Math.min(totalMs, elapsed)) / totalMs) * 10))
+      );
+      room.duelloStreaks[pid] = (room.duelloStreaks[pid] || 0) + 1;
+      const streakBonus = room.duelloStreaks[pid] >= 3 ? 3 : 0;
+      delta = (10 + speedBonus + streakBonus) * (doubled ? 2 : 1);
+    } else {
+      room.duelloStreaks[pid] = 0;
+      delta = doubled ? -5 : 0;
+    }
+
+    if (ent) {
+      room.duelloScores[ent.id] = Math.max(
+        0,
+        (room.duelloScores[ent.id] || 0) + delta
+      );
+      if (ent.group) ent.group.score = room.duelloScores[ent.id];
+    }
+
+    playerResults.push({
+      playerId: pid,
+      username: pl ? pl.username : "Oyuncu",
+      choiceIndex: ans ? ans.choiceIndex : null,
+      isCorrect,
+      doubled,
+      streak: room.duelloStreaks[pid] || 0,
+      delta,
+    });
+  });
+
+  const leaderboard = buildDuelloLeaderboard(room);
+  const resultPayload = {
+    correctIndex: correctIdx,
+    correctText: q && q.options ? q.options[correctIdx] : "",
+    playerResults,
+    scores: room.duelloScores,
+    leaderboard,
+  };
+  room.duelloLastResult = resultPayload;
+
+  io.to(roomId).emit("duelloResult", resultPayload);
+  io.to(roomId).emit("updateScoreboard", leaderboard);
+
+  room.currentRound++;
+  if (room.currentRound <= room.roundCount) {
+    scheduleRoomTimeout(room, () => startDuelloQuestion(roomId), 3600);
+  } else {
+    scheduleRoomTimeout(room, () => finishDuelloGame(roomId), 3600);
+  }
+}
+
+function finishDuelloGame(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+  clearAllRoomTimers(room);
+  room.gameStatus = "finished";
+
+  const ranking = buildDuelloLeaderboard(room);
+  const top = ranking[0] || null;
+  io.to(roomId).emit("duelloGameOver", {
+    winnerName: top ? top.name : "",
+    winnerScore: top ? top.score : 0,
+    ranking,
+    canRematch: !room.passPlay,
+  });
+
+  schedulePostGameReturn(room, 7500);
+}
+
+// ============ 3) KİM DAHA ÇOK? (İKİLEM & UYUM OYUNU) MOTORU ============
+
+function isIkilemVoter(room, pid) {
+  if (!room) return false;
+  if (room.gameMode === "tek") {
+    return (room.players || []).some((p) => p.id === pid);
+  }
+  return (room.pairs || []).some(
+    (pr) => !pr.isEliminated && (pr.p1.id === pid || pr.p2.id === pid)
+  );
+}
+
+function getIkilemCandidatesForPlayer(room, pid) {
+  if (!room) return [];
+  if (room.gameMode === "tek") {
+    return (room.players || []).map((p) => ({
+      id: p.id,
+      username: p.username,
+      gender: p.gender,
+    }));
+  }
+  const myPair =
+    (room.pairs || []).find(
+      (pr) => !pr.isEliminated && (pr.p1.id === pid || pr.p2.id === pid)
+    ) || (room.pairs || [])[0];
+  if (!myPair) return [];
+  return [
+    { id: myPair.p1.id, username: myPair.p1.username, gender: myPair.p1.gender },
+    { id: myPair.p2.id, username: myPair.p2.username, gender: myPair.p2.gender },
+  ];
+}
+
+function getMyPairCompatibilityPct(room, pid) {
+  if (!room || room.gameMode === "tek") return null;
+  const pair =
+    (room.pairs || []).find((pr) => pr.p1.id === pid || pr.p2.id === pid) ||
+    (room.pairs || [])[0];
+  if (!pair) return null;
+  const completedRounds = Math.max(
+    0,
+    room._ikilemRoundLocked ? room.currentRound : room.currentRound - 1
+  );
+  if (completedRounds <= 0) return 100;
+  const matches = (room.ikilemMatchCounts && room.ikilemMatchCounts[pair.id]) || 0;
+  return Math.round((matches / completedRounds) * 100);
+}
+
+function buildIkilemLeaderboard(room) {
+  if (room.gameMode === "tek") {
+    return (room.players || [])
+      .map((p) => ({
+        id: p.id,
+        name: p.username,
+        score: (room.ikilemScores && room.ikilemScores[p.id]) || 0,
+        eliminated: false,
+      }))
+      .sort((a, b) => b.score - a.score)
+      .map((item, idx) => ({ ...item, rank: idx + 1 }));
+  }
+  return (room.pairs || [])
+    .map((pr) => ({
+      id: pr.id,
+      name:
+        room.gameMode === "duo"
+          ? `${pr.p1.username} & ${pr.p2.username}`
+          : pr.teamName,
+      score: (room.ikilemScores && room.ikilemScores[pr.id]) || 0,
+      eliminated: !!pr.isEliminated,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
+function initIkilemGame(room, epoch) {
+  const roomId = room.id;
+  room.gameStatus = "playing";
+  room.currentRound = 1;
+  room.roundCount = room.roundCount || 7;
+  room.roundTime = Math.max(10, Math.min(45, room.roundTime || 18));
+  room.ikilemScores = {};
+  room.ikilemMatchCounts = {};
+  room.ikilemPickCounts = {};
+  room.ikilemUsedIndices = [];
+  room.ikilemCurrentQ = null;
+  room.ikilemVotes = {};
+  room.ikilemLastResult = null;
+  room._ikilemRoundLocked = false;
+
+  if (room.gameMode === "tek") {
+    (room.players || []).forEach((p) => {
+      room.ikilemScores[p.id] = 0;
+      room.ikilemPickCounts[p.id] = 0;
+    });
+  } else {
+    (room.pairs || []).forEach((pr) => {
+      room.ikilemScores[pr.id] = 0;
+      room.ikilemMatchCounts[pr.id] = 0;
+      room.ikilemPickCounts[pr.p1.id] = 0;
+      room.ikilemPickCounts[pr.p2.id] = 0;
+    });
+  }
+
+  io.to(roomId).emit("ikilemStart", {
+    roundCount: room.roundCount,
+    roundTime: room.roundTime,
+    gameMode: room.gameMode,
+    passPlay: !!room.passPlay,
+    serverNow: Date.now(),
+  });
+  io.to(roomId).emit("updateScoreboard", buildIkilemLeaderboard(room));
+  scheduleRoomTimeout(room, () => startIkilemRound(roomId), 1400, epoch);
+}
+
+function startIkilemRound(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing") return;
+
+  if (room.currentRound > room.roundCount) {
+    finishIkilemGame(roomId);
+    return;
+  }
+
+  let available = IKILEM_QUESTIONS.map((_, i) => i).filter(
+    (i) => !room.ikilemUsedIndices.includes(i)
+  );
+  if (available.length === 0) {
+    room.ikilemUsedIndices = [];
+    available = IKILEM_QUESTIONS.map((_, i) => i);
+  }
+  const qIdx = available[Math.floor(Math.random() * available.length)];
+  room.ikilemUsedIndices.push(qIdx);
+  room.ikilemCurrentQ = IKILEM_QUESTIONS[qIdx];
+  room.ikilemVotes = {};
+  room.ikilemLastResult = null;
+  room._ikilemRoundLocked = false;
+
+  const sec = room.roundTime || 18;
+  room.phaseEndsAt = Date.now() + sec * 1000;
+
+  // Her oyuncuya kendi çiftinin (veya tek modda tüm odanın) aday kartlarını gönder
+  getAllPlayersInRoom(room).forEach((pl) => {
+    if (!pl || String(pl.id).startsWith("passplay_")) return;
+    emitToPlayer(pl.id, "ikilemQuestion", {
+      round: room.currentRound,
+      totalRounds: room.roundCount,
+      roundTime: sec,
+      gameMode: room.gameMode,
+      question: room.ikilemCurrentQ,
+      candidates: getIkilemCandidatesForPlayer(room, pl.id),
+      canPlay: isIkilemVoter(room, pl.id),
+      compatibilityPct: getMyPairCompatibilityPct(room, pl.id),
+      phaseEndsAt: room.phaseEndsAt,
+      serverNow: Date.now(),
+    });
+  });
+
+  if (room.ikilemTimer) clearTimeout(room.ikilemTimer);
+  room.ikilemTimer = scheduleRoomTimeout(
+    room,
+    () => endIkilemRound(roomId),
+    sec * 1000
+  );
+}
+
+function handleIkilemVote(room, socket, pid, targetId) {
+  if (!isIkilemVoter(room, pid)) return;
+  if (room.ikilemVotes[pid] !== undefined) return;
+  const candidates = getIkilemCandidatesForPlayer(room, pid);
+  if (!candidates.some((c) => c.id === targetId)) return;
+
+  room.ikilemVotes[pid] = targetId;
+  room.ikilemPickCounts[targetId] = (room.ikilemPickCounts[targetId] || 0) + 1;
+
+  const voter = findPlayerInRoom(room, pid);
+  const activeVoters = getActiveIkilemVoterIds(room);
+  const votedCount = activeVoters.filter(
+    (id) => room.ikilemVotes[id] !== undefined
+  ).length;
+
+  io.to(room.id).emit("ikilemPlayerVoted", {
+    playerId: pid,
+    username: voter ? voter.username : "Oyuncu",
+    votedCount,
+    totalActive: activeVoters.length,
+  });
+
+  // Pass & Play: P1 oy verdikten sonra P2 için ekran kilidi geçişi
+  if (
+    room.passPlay &&
+    room.pairs &&
+    room.pairs[0] &&
+    pid === room.pairs[0].p1.id &&
+    room.ikilemVotes[room.pairs[0].p2.id] === undefined
+  ) {
+    const extraMs = (room.roundTime + 12) * 1000;
+    room.phaseEndsAt = Date.now() + extraMs;
+    if (room.ikilemTimer) clearTimeout(room.ikilemTimer);
+    room.ikilemTimer = scheduleRoomTimeout(
+      room,
+      () => endIkilemRound(room.id),
+      extraMs
+    );
+    socket.emit("ikilemPassPlaySwitch", {
+      nextPlayerName: room.pairs[0].p2.username,
+      roundTime: room.roundTime,
+      phaseEndsAt: room.phaseEndsAt,
+      serverNow: Date.now(),
+    });
+    return;
+  }
+
+  checkIkilemAllVoted(room);
+}
+
+function getActiveIkilemVoterIds(room) {
+  if (room.gameMode === "tek") {
+    return (room.players || []).filter((p) => !p.disconnected).map((p) => p.id);
+  }
+  return (room.pairs || [])
+    .filter((pr) => !pr.isEliminated)
+    .flatMap((pr) => [pr.p1, pr.p2])
+    .filter((p) => p && !p.disconnected)
+    .map((p) => p.id);
+}
+
+function checkIkilemAllVoted(room) {
+  if (!room || room._ikilemRoundLocked) return;
+  const activeVoters = getActiveIkilemVoterIds(room);
+  if (
+    activeVoters.length > 0 &&
+    activeVoters.every((id) => room.ikilemVotes[id] !== undefined)
+  ) {
+    endIkilemRound(room.id);
+  }
+}
+
+function endIkilemRound(roomId) {
+  const room = rooms[roomId];
+  if (!room || room.gameStatus !== "playing" || room._ikilemRoundLocked) return;
+  room._ikilemRoundLocked = true;
+
+  if (room.ikilemTimer) {
+    clearTimeout(room.ikilemTimer);
+    room.ikilemTimer = null;
+  }
+
+  let resultPayload = null;
+
+  if (room.gameMode === "tek") {
+    const counts = {};
+    (room.players || []).forEach((p) => {
+      counts[p.id] = 0;
+    });
+    Object.values(room.ikilemVotes || {}).forEach((tid) => {
+      if (counts[tid] !== undefined) counts[tid]++;
+    });
+    const maxVotes = Math.max(0, ...Object.values(counts));
+    const topIds =
+      maxVotes > 0
+        ? Object.keys(counts).filter((id) => counts[id] === maxVotes)
+        : [];
+
+    (room.players || []).forEach((p) => {
+      const myTarget = room.ikilemVotes[p.id];
+      if (myTarget && topIds.includes(myTarget)) {
+        room.ikilemScores[p.id] = (room.ikilemScores[p.id] || 0) + 2;
+      }
+    });
+
+    resultPayload = {
+      gameMode: "tek",
+      question: room.ikilemCurrentQ,
+      topIds,
+      voteBreakdown: (room.players || []).map((p) => ({
+        id: p.id,
+        username: p.username,
+        votesReceived: counts[p.id] || 0,
+        votedForName:
+          ((room.players || []).find((x) => x.id === room.ikilemVotes[p.id]) || {})
+            .username || "—",
+      })),
+      leaderboard: buildIkilemLeaderboard(room),
+    };
+  } else {
+    const pairResults = (room.pairs || [])
+      .filter((pr) => !pr.isEliminated)
+      .map((pr) => {
+        const v1 = room.ikilemVotes[pr.p1.id] || null;
+        const v2 = room.ikilemVotes[pr.p2.id] || null;
+        const matched = !!(v1 && v2 && v1 === v2);
+        if (matched) {
+          room.ikilemScores[pr.id] = (room.ikilemScores[pr.id] || 0) + 2;
+          room.ikilemMatchCounts[pr.id] =
+            (room.ikilemMatchCounts[pr.id] || 0) + 1;
+        }
+        const nameFor = (id) =>
+          id === pr.p1.id
+            ? pr.p1.username
+            : id === pr.p2.id
+              ? pr.p2.username
+              : "—";
+        const pct = Math.round(
+          (((room.ikilemMatchCounts && room.ikilemMatchCounts[pr.id]) || 0) /
+            Math.max(1, room.currentRound)) *
+            100
+        );
+        return {
+          pairId: pr.id,
+          teamName: pr.teamName,
+          p1Name: pr.p1.username,
+          p2Name: pr.p2.username,
+          p1Picked: nameFor(v1),
+          p2Picked: nameFor(v2),
+          matched,
+          chosenName: matched ? nameFor(v1) : null,
+          compatibilityPct: pct,
+        };
+      });
+
+    resultPayload = {
+      gameMode: room.gameMode,
+      question: room.ikilemCurrentQ,
+      pairResults,
+      leaderboard: buildIkilemLeaderboard(room),
+    };
+  }
+
+  room.ikilemLastResult = resultPayload;
+  io.to(roomId).emit("ikilemResult", resultPayload);
+  io.to(roomId).emit("updateScoreboard", resultPayload.leaderboard);
+
+  room.currentRound++;
+  if (room.currentRound <= room.roundCount) {
+    scheduleRoomTimeout(room, () => startIkilemRound(roomId), 3700);
+  } else {
+    scheduleRoomTimeout(room, () => finishIkilemGame(roomId), 3700);
+  }
+}
+
+function finishIkilemGame(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+  clearAllRoomTimers(room);
+  room.gameStatus = "finished";
+
+  const ranking = buildIkilemLeaderboard(room);
+  const top = ranking[0] || null;
+  let pairCompat = null;
+  if (room.gameMode !== "tek" && room.pairs && room.pairs[0]) {
+    const pr = room.pairs.find((p) => p.id === (top && top.id)) || room.pairs[0];
+    pairCompat = Math.round(
+      (((room.ikilemMatchCounts && room.ikilemMatchCounts[pr.id]) || 0) /
+        Math.max(1, room.roundCount)) *
+        100
+    );
+  }
+
+  io.to(roomId).emit("ikilemGameOver", {
+    gameMode: room.gameMode,
+    winnerName: top ? top.name : "",
+    winnerScore: top ? top.score : 0,
+    compatibilityPct: pairCompat,
+    ranking,
+    canRematch: !room.passPlay,
+  });
+
+  schedulePostGameReturn(room, 7500);
 }
 
 // ============ ODA VE OYUNCU AYRILMA YÖNETİMİ ============
@@ -3459,9 +5156,22 @@ function handlePlayerRemovedDuringGame(
       checkQuorumOnPlayerDisconnect(room);
       return;
     }
+
+    if (
+      room.gameType === "emojiTahmin" ||
+      room.gameType === "duello" ||
+      room.gameType === "ikilem"
+    ) {
+      if (!room.players || room.players.length < 2) {
+        abortActiveGameToLobby(room, "not_enough_players_continue");
+        return;
+      }
+      checkQuorumOnPlayerDisconnect(room);
+      return;
+    }
   }
 
-  // 2) TAKIM MODU (Tabu)
+  // 2) TAKIM MODU (Tabu / Emoji Tahmin / Hızlı Düello)
   if (room.gameMode === "team") {
     const g0 = (room.teamGroups && room.teamGroups[0]?.players.length) || 0;
     const g1 = (room.teamGroups && room.teamGroups[1]?.players.length) || 0;
@@ -3469,8 +5179,10 @@ function handlePlayerRemovedDuringGame(
       abortActiveGameToLobby(room, "not_enough_players_continue");
       return;
     }
-    if (removedPid === room.tabuDescriberId) {
+    if (room.gameType === "tabu" && removedPid === room.tabuDescriberId) {
       endTabuTurn(roomId);
+    } else {
+      checkQuorumOnPlayerDisconnect(room);
     }
     return;
   }
@@ -3527,7 +5239,13 @@ function handlePlayerRemovedDuringGame(
     else if (room.gameType === "isimSehir") nextIsimSehirStep(roomId);
     else if (room.gameType === "tabu") endTabuTurn(roomId);
     else if (room.gameType === "sayiTahmin") nextSayiTahminStep(roomId);
-  } else if (room.gameType === "bilBakalim") {
+  }
+  if (
+    room.gameType === "bilBakalim" ||
+    room.gameType === "emojiTahmin" ||
+    room.gameType === "duello" ||
+    room.gameType === "ikilem"
+  ) {
     checkQuorumOnPlayerDisconnect(room);
   }
 }
@@ -5299,6 +7017,7 @@ function serializePlayerForClient(p) {
     username: p.username,
     gender: p.gender,
     isHost: !!p.isHost,
+    ready: !!p.ready,
     disconnected: !!p.disconnected,
   };
 }
@@ -5310,6 +7029,10 @@ function emitBackToSelect(roomId) {
   clearAllRoomTimers(room);
   room.gameEpoch = (room.gameEpoch || 0) + 1;
   room.gameStatus = "waiting";
+  if (room.rematchVotes) room.rematchVotes.clear();
+  getAllPlayersInRoom(room).forEach((p) => {
+    if (p) p.ready = false;
+  });
 
   // Pass & Play'de kurucuyu doğrudan Pass & Play kurulum veya lobiye döndürmek yerine temizce sıfırla
   room.currentRound = 1;
