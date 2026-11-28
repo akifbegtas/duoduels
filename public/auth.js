@@ -180,9 +180,12 @@ function enterLobby() {
         }
         if (signOutBtn) signOutBtn.style.display = '';
       } else {
-        if (greetEl) greetEl.textContent = '';
+        if (greetEl) greetEl.textContent = typeof t === 'function' ? t('guest_create_profile') : 'Profil Oluştur ✨';
         if (welcomeEl) welcomeEl.style.display = 'none';
-        if (avatarEl) avatarEl.style.display = 'none';
+        if (avatarEl) {
+          avatarEl.src = _anonymousAvatarSvg();
+          avatarEl.style.display = '';
+        }
         if (signOutBtn) signOutBtn.style.display = 'none';
       }
 
@@ -241,6 +244,20 @@ function openSettings() {
   const settingsAv = document.getElementById('settings-avatar');
   if (settingsAv) settingsAv.src = photo || _anonymousAvatarSvg();
 }
+
+function openProfileOrSettings() {
+  if (!userProfile) {
+    showScreenSafe('profileSetup');
+    return;
+  }
+  openSettings();
+}
+
+window.saveProfile = saveProfile;
+window.signOut = signOut;
+window.openSettings = openSettings;
+window.openProfileOrSettings = openProfileOrSettings;
+window.handleAvatarChange = handleAvatarChange;
 
 async function handleAvatarChange(input) {
   const file = input.files && input.files[0];

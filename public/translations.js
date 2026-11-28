@@ -458,6 +458,23 @@ const TRANSLATIONS = {
     ikilem_compat:         "Uyum",
     ikilem_full_sync:      "TAM UYUM!",
     ikilem_split:          "Farklı Seçim!",
+    lobby_hero_title:      "Anında Oda Kur, Arkadaşlarınla Yarış",
+    lobby_hero_sub:        "10 farklı parti & düello oyunu — kurulum yok, bekleme yok.",
+    lobby_join_kicker:     "Davet kodun mu var?",
+    select_game_heading:   "Oyun Seç",
+    mode_tab_cift:         "Çiftler",
+    mode_tab_duo:          "Başbaşa",
+    mode_tab_tek:          "Herkes Tek",
+    mode_tab_team:         "Takımlar",
+    cfg_round_count:       "Tur Sayısı",
+    cfg_round_time:        "Tur Süresi (Saniye)",
+    cfg_target_score:      "Hedef Puan",
+    cfg_digit_count:       "Basamak Sayısı",
+    btn_create_room:       "Odayı Kur 🚀",
+    guest_create_profile:  "Profil Oluştur ✨",
+    leave_game_title:      "Oyundan çıkılsın mı?",
+    leave_game_text:       "Aktif odadan ayrılıp ana menüye döneceksin.",
+    leave_game_confirm:    "Odadan Çık",
   },
   en: {
     // Auth
@@ -915,6 +932,23 @@ const TRANSLATIONS = {
     ikilem_compat:         "Sync",
     ikilem_full_sync:      "PERFECT SYNC!",
     ikilem_split:          "Different Picks!",
+    lobby_hero_title:      "Create a Room Instantly, Compete Live",
+    lobby_hero_sub:        "10 party & duel games — zero setup, zero waiting.",
+    lobby_join_kicker:     "Have an invite code?",
+    select_game_heading:   "Choose a Game",
+    mode_tab_cift:         "Couples",
+    mode_tab_duo:          "1v1 Duel",
+    mode_tab_tek:          "Free-for-All",
+    mode_tab_team:         "Teams",
+    cfg_round_count:       "Number of Rounds",
+    cfg_round_time:        "Round Duration (Seconds)",
+    cfg_target_score:      "Target Score",
+    cfg_digit_count:       "Digit Length",
+    btn_create_room:       "Create Room 🚀",
+    guest_create_profile:  "Create Profile ✨",
+    leave_game_title:      "Leave the match?",
+    leave_game_text:       "You will leave the active room and return to the lobby.",
+    leave_game_confirm:    "Leave Room",
   },
   ar: {
     // Auth
@@ -1372,6 +1406,23 @@ const TRANSLATIONS = {
     ikilem_compat:         "التوافق",
     ikilem_full_sync:      "توافق تام!",
     ikilem_split:          "اختيار مختلف!",
+    lobby_hero_title:      "أنشئ غرفة فوراً وتنافس مع أصدقائك",
+    lobby_hero_sub:        "10 ألعاب جماعية ومبارزات — بدون إعداد أو انتظار.",
+    lobby_join_kicker:     "هل لديك رمز دعوة؟",
+    select_game_heading:   "اختر لعبة",
+    mode_tab_cift:         "أزواج",
+    mode_tab_duo:          "مواجهة 1ضد1",
+    mode_tab_tek:          "الكل ضد الكل",
+    mode_tab_team:         "فرق",
+    cfg_round_count:       "عدد الجولات",
+    cfg_round_time:        "مدة الجولة (ثانية)",
+    cfg_target_score:      "النقاط المستهدفة",
+    cfg_digit_count:       "عدد الخانات",
+    btn_create_room:       "إنشاء الغرفة 🚀",
+    guest_create_profile:  "إنشاء ملف ✨",
+    leave_game_title:      "مغادرة المباراة؟",
+    leave_game_text:       "ستغادر الغرفة الحالية وتعود إلى القائمة الرئيسية.",
+    leave_game_confirm:    "مغادرة",
   }
 };
 
@@ -1420,6 +1471,9 @@ function applyTranslations() {
 
   // Lobby
   _setText('lobby-welcome-text', t('lobby_welcome'));
+  if (typeof userProfile !== 'undefined' && !userProfile) {
+    _setText('lobby-username-greeting', t('guest_create_profile'));
+  }
   _setText('lmc-title-passplay',  t('mode_passplay'));
   _setText('lmc-sub-passplay',    t('mode_passplay_sub'));
   _setText('lmc-title-private',   t('mode_private'));
