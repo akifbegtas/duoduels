@@ -1988,34 +1988,29 @@ html[dir="rtl"] .premium-select {
 
 .mode-viewport {
   width: 100%;
-  overflow-x: clip;
 }
 
 .mode-track {
-  display: flex;
-  align-items: flex-start;
-  width: 400%;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mode-track {
-    transition: none;
-  }
+  display: block;
+  width: 100%;
 }
 
 .mode-panel {
-  width: 25%;
-  flex-shrink: 0;
+  display: none;
+  width: 100%;
   padding: 2px;
 }
 
-/* Collapse inactive panels so shorter tabs have zero blank scroll space */
-.mode-panel:not(.panel-active) {
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
+/* Instant zero-clipping, zero-misclick tab panel activation */
+.mode-panel.panel-active {
+  display: block;
+  animation: screenEnter 0.16s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-panel.panel-active {
+    animation: none;
+  }
 }
 
 .player-count-wrapper {

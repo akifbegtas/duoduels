@@ -127,6 +127,7 @@ async function saveProfile() {
   _persistProfile(userProfile);
 
   if (typeof applyGenderTheme === 'function') applyGenderTheme(userProfile.gender);
+  syncLobbyProfileUI();
 
   if (_pendingProfileCallback) {
     const cb = _pendingProfileCallback;
@@ -146,6 +147,37 @@ function requireProfile(callback) {
   showScreenSafe('profileSetup');
 }
 
+function syncLobbyProfileUI() {
+  const greetEl = document.getElementById('lobby-username-greeting');
+  const welcomeEl = document.getElementById('lobby-welcome-text');
+  const avatarEl = document.getElementById('lobby-avatar');
+  const signOutBtn = document.querySelector('.btn-signout');
+
+  if (userProfile) {
+    if (greetEl) greetEl.textContent = userProfile.username;
+    if (welcomeEl) welcomeEl.style.display = '';
+    if (avatarEl) {
+      const photo = userProfile.photoURL || '';
+      if (photo && (photo.startsWith('https://') || photo.startsWith('data:image/'))) {
+        avatarEl.src = photo;
+        avatarEl.onerror = () => { avatarEl.onerror = null; avatarEl.src = _anonymousAvatarSvg(); };
+      } else {
+        avatarEl.src = _anonymousAvatarSvg();
+      }
+      avatarEl.style.display = '';
+    }
+    if (signOutBtn) signOutBtn.style.display = '';
+  } else {
+    if (greetEl) greetEl.textContent = typeof t === 'function' ? t('guest_create_profile') : 'Profil Oluştur ✨';
+    if (welcomeEl) welcomeEl.style.display = 'none';
+    if (avatarEl) {
+      avatarEl.src = _anonymousAvatarSvg();
+      avatarEl.style.display = '';
+    }
+    if (signOutBtn) signOutBtn.style.display = 'none';
+  }
+}
+
 // --- ENTER LOBBY ---
 function enterLobby() {
   waitForClientReady(() => {
@@ -158,36 +190,7 @@ function enterLobby() {
       dismissSplash(splash);
 
       showScreenSafe('lobby');
-
-      // Greeting & avatar — profil yoksa gizle
-      const greetEl = document.getElementById('lobby-username-greeting');
-      const welcomeEl = document.getElementById('lobby-welcome-text');
-      const avatarEl = document.getElementById('lobby-avatar');
-      const signOutBtn = document.querySelector('.btn-signout');
-
-      if (userProfile) {
-        if (greetEl) greetEl.textContent = userProfile.username;
-        if (welcomeEl) welcomeEl.style.display = '';
-        if (avatarEl) {
-          const photo = userProfile.photoURL || '';
-          if (photo && (photo.startsWith('https://') || photo.startsWith('data:image/'))) {
-            avatarEl.src = photo;
-            avatarEl.onerror = () => { avatarEl.onerror = null; avatarEl.src = _anonymousAvatarSvg(); };
-          } else {
-            avatarEl.src = _anonymousAvatarSvg();
-          }
-          avatarEl.style.display = '';
-        }
-        if (signOutBtn) signOutBtn.style.display = '';
-      } else {
-        if (greetEl) greetEl.textContent = typeof t === 'function' ? t('guest_create_profile') : 'Profil Oluştur ✨';
-        if (welcomeEl) welcomeEl.style.display = 'none';
-        if (avatarEl) {
-          avatarEl.src = _anonymousAvatarSvg();
-          avatarEl.style.display = '';
-        }
-        if (signOutBtn) signOutBtn.style.display = 'none';
-      }
+      syncLobbyProfileUI();
 
       if (typeof connectSocket === 'function') {
         connectSocket();
@@ -258,6 +261,7 @@ window.signOut = signOut;
 window.openSettings = openSettings;
 window.openProfileOrSettings = openProfileOrSettings;
 window.handleAvatarChange = handleAvatarChange;
+window.syncLobbyProfileUI = syncLobbyProfileUI;
 
 async function handleAvatarChange(input) {
   const file = input.files && input.files[0];

@@ -420,12 +420,13 @@ function connectSocket() {
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: Infinity,
-    reconnectionDelay: 400,
-    reconnectionDelayMax: 3500,
-    randomizationFactor: 0.3,
-    timeout: 15000,
-    transports: ['polling', 'websocket'],
-    rememberUpgrade: true,
+    reconnectionDelay: 350,
+    reconnectionDelayMax: 3000,
+    randomizationFactor: 0.25,
+    timeout: 12000,
+    // WebSocket-first pins the session to a single persistent TCP stream
+    // and avoids multi-instance HTTP polling "400 Session ID unknown" errors.
+    transports: ['websocket', 'polling'],
   });
   window.socket = socket;
 
@@ -647,24 +648,15 @@ function showScreen(name) {
       }
     }
     syncTopbarHud(name);
+    if (name === 'lobby' && typeof syncLobbyProfileUI === 'function') {
+      syncLobbyProfileUI();
+    }
     updateReactionButton();
     updateNetBadge(null, socket && socket.connected ? 'online' : 'offline');
   };
 
-  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || prefersReducedMotion || alreadyActive) {
-    applyDomUpdate();
-    _routeScreenFocus(targetEl);
-    return;
-  }
-
-  try {
-    const transition = document.startViewTransition(() => applyDomUpdate());
-    transition.finished.finally(() => {
-      _routeScreenFocus(targetEl);
-    });
-  } catch (e) {
-    applyDomUpdate();
+  applyDomUpdate();
+  if (!alreadyActive) {
     _routeScreenFocus(targetEl);
   }
 }
@@ -794,6 +786,9 @@ function resetPassPlayState() {
 }
 
 function goToPassPlay() {
+  if (currentRoom) leaveCurrentRoom();
+  currentRoom = null;
+  sessionStorage.removeItem('duoduels_room');
   if (typeof userProfile !== 'undefined' && userProfile) {
     const p1Inp = document.getElementById('pp-p1-name');
     if (p1Inp && !p1Inp.value) p1Inp.value = userProfile.username || '';
@@ -807,8 +802,15 @@ function goToPassPlay() {
 
 function goToPrivateRoom() {
   const proceed = () => {
+    if (currentRoom) leaveCurrentRoom();
+    currentRoom = null;
+    sessionStorage.removeItem('duoduels_room');
     resetPassPlayState();
-    pendingRoomData = { username: userProfile.username, gender: userProfile.gender };
+    pendingRoomData = {
+      username: userProfile.username,
+      gender: userProfile.gender,
+      isUpdatingExistingRoom: false,
+    };
     showScreen('gameSelect');
     selectMode('duo');
   };
@@ -935,8 +937,15 @@ function closeQrScanner() {
 // --- ODA & OYUN KURULUMU ---
 function createRoom() {
   if (!userProfile) return;
+  if (currentRoom) leaveCurrentRoom();
+  currentRoom = null;
+  sessionStorage.removeItem('duoduels_room');
   resetPassPlayState();
-  pendingRoomData = { username: userProfile.username, gender: userProfile.gender };
+  pendingRoomData = {
+    username: userProfile.username,
+    gender: userProfile.gender,
+    isUpdatingExistingRoom: false,
+  };
   showScreen('gameSelect');
   selectMode('cift');
 }
@@ -949,12 +958,6 @@ function selectMode(mode) {
     document.getElementById('mode-btn-' + m)?.classList.toggle('active', m === mode);
     document.getElementById('panel-' + m)?.classList.toggle('panel-active', m === mode);
   });
-
-  const track = document.getElementById('modeTrack');
-  if (track) {
-    const offset = (_modeIndex[mode] || 0) * (100 / 4);
-    track.style.transform = 'translateX(-' + offset + '%)';
-  }
 }
 
 function syncRoundPresetPills(val) {
@@ -990,7 +993,12 @@ function setRoundCountPreset(val) {
 }
 
 function selectGame(type) {
-  if (!pendingRoomData) return;
+  if (!pendingRoomData) {
+    pendingRoomData = {
+      username: (typeof userProfile !== 'undefined' && userProfile && userProfile.username) || 'Oyuncu',
+      gender: (typeof userProfile !== 'undefined' && userProfile && userProfile.gender) || 'male',
+    };
+  }
 
   const tekAllowed = ['pictionary', 'imposter', 'bilBakalim', 'emojiTahmin', 'duello', 'ikilem'];
   if (selectedMode === 'tek' && !tekAllowed.includes(type)) {
@@ -1125,11 +1133,44 @@ function selectGame(type) {
 }
 
 function goBackToGameSelect() {
+  _resetCreateRoomButtonState();
   showScreen('gameSelect');
 }
 
+let _roomCreateRetryTimer = null;
+let _roomCreateResetTimer = null;
+let _roomCreateInFlight = false;
+
+function _resetCreateRoomButtonState() {
+  _roomCreateInFlight = false;
+  if (_roomCreateRetryTimer) {
+    clearTimeout(_roomCreateRetryTimer);
+    _roomCreateRetryTimer = null;
+  }
+  if (_roomCreateResetTimer) {
+    clearTimeout(_roomCreateResetTimer);
+    _roomCreateResetTimer = null;
+  }
+  const btn = document.getElementById('btn-confirm-create-room');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = t('btn_create_room');
+  }
+}
+
 function confirmGameSettings() {
-  if (!pendingRoomData) return;
+  if (_roomCreateInFlight) return;
+  if (!pendingRoomData) {
+    pendingRoomData = {
+      username: (typeof userProfile !== 'undefined' && userProfile && userProfile.username) || 'Oyuncu',
+      gender: (typeof userProfile !== 'undefined' && userProfile && userProfile.gender) || 'male',
+      gameMode: selectedMode || 'duo',
+      gameType: 'telepati',
+      coupleCount: selectedMode === 'duo' ? 1 : 2,
+      isUpdatingExistingRoom: false,
+    };
+  }
+
   const payloadSnapshot = {
     ...pendingRoomData,
     roundCount: document.getElementById('roundCountInput').value,
@@ -1137,10 +1178,19 @@ function confirmGameSettings() {
     digitCount: document.getElementById('digitCountInput').value,
     targetScore: document.getElementById('targetScoreInput').value,
   };
-  pendingRoomData = null;
 
-  runWhenConnected(() => {
-    if (currentRoom) {
+  const btn = document.getElementById('btn-confirm-create-room');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = t('creating_room_wait');
+  }
+  _roomCreateInFlight = true;
+
+  const isUpdating = !!(payloadSnapshot.isUpdatingExistingRoom && currentRoom);
+
+  const sendRoomRequest = () => {
+    if (!_roomCreateInFlight) return;
+    if (isUpdating && currentRoom) {
       socket.emit('updateRoom', {
         roomId: currentRoom,
         gameType: payloadSnapshot.gameType,
@@ -1151,9 +1201,35 @@ function confirmGameSettings() {
         targetScore: payloadSnapshot.targetScore,
       });
     } else {
-      socket.emit('createRoom', payloadSnapshot);
+      socket.emit('createRoom', payloadSnapshot, (ack) => {
+        if (ack && ack.ok && ack.roomId && !currentRoom) {
+          // Fallback in case roomCreated event raced or arrived via ack first
+          currentRoom = ack.roomId;
+          sessionStorage.setItem('duoduels_room', ack.roomId);
+          _resetCreateRoomButtonState();
+          pendingRoomData = null;
+          showScreen('waiting');
+          const codeEl = document.getElementById('displayRoomCode');
+          if (codeEl) codeEl.innerText = ack.roomId;
+        }
+      });
     }
-  });
+  };
+
+  runWhenConnected(sendRoomRequest);
+
+  // Automatic retry after 3.2s if socket had to reconnect mid-flight
+  _roomCreateRetryTimer = setTimeout(() => {
+    if (!_roomCreateInFlight || currentRoom) return;
+    runWhenConnected(sendRoomRequest);
+  }, 3200);
+
+  // Safety unlock after 8.5s so the button never stays disabled forever
+  _roomCreateResetTimer = setTimeout(() => {
+    if (!_roomCreateInFlight) return;
+    _resetCreateRoomButtonState();
+    Swal.fire({ title: t('conn_lost'), text: t('conn_reconnecting'), icon: 'warning', timer: 2500, showConfirmButton: false });
+  }, 8500);
 }
 
 function joinRoom() {
@@ -2742,10 +2818,13 @@ function setupSocketListeners() {
   });
 
   socket.on('gameError', (msg) => {
+    _resetCreateRoomButtonState();
     Swal.fire({ title: t('error'), text: msg, icon: 'error' });
   });
 
   socket.on('roomCreated', (id) => {
+    _resetCreateRoomButtonState();
+    pendingRoomData = null;
     currentRoom = id;
     sessionStorage.setItem('duoduels_room', id);
     showScreen('waiting');
@@ -2771,6 +2850,8 @@ function setupSocketListeners() {
   });
 
   socket.on('joinedRoom', (id) => {
+    _resetCreateRoomButtonState();
+    pendingRoomData = null;
     currentRoom = id;
     sessionStorage.setItem('duoduels_room', id);
     showScreen('waiting');
@@ -3268,6 +3349,7 @@ function setupSocketListeners() {
       pendingRoomData = {
         username: userProfile ? userProfile.username : 'Kurucu',
         gender: userProfile ? userProfile.gender : 'male',
+        isUpdatingExistingRoom: true,
       };
       if (data.gameMode) selectMode(data.gameMode);
 

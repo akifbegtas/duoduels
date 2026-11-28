@@ -989,7 +989,7 @@ io.on("connection", (socket) => {
   });
 
   // --- ODA OLUŞTURMA ---
-  onSafe(socket, "createRoom", (rawData) => {
+  onSafe(socket, "createRoom", (rawData, ack) => {
     const data = rawData && typeof rawData === "object" ? rawData : {};
     const pid = socket.userId;
 
@@ -1246,6 +1246,9 @@ io.on("connection", (socket) => {
     socket.join(roomId);
     socket.emit("roomCreated", roomId);
     emitLobbyUpdate(roomId);
+    if (typeof ack === "function") {
+      try { ack({ ok: true, roomId }); } catch (e) {}
+    }
   });
 
   // --- ODAYA KATILMA ---

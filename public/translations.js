@@ -60,7 +60,7 @@ const TRANSLATIONS = {
     lobby_welcome:       "Hoşgeldin,",
     mode_passplay:       "Tek Cihazda Oyna",
     mode_passplay_sub:   "Arkadaşınla aynı telefondan",
-    mode_private:        "Özel Oda",
+    mode_private:        "Oda Kur",
     mode_private_sub:    "QR veya kod ile arkadaşlarını davet et",
     mode_random:         "Rastgele Eşleş",
     mode_random_sub:     "Online partner bul ve diğer çiftlerle yarış",
@@ -475,6 +475,7 @@ const TRANSLATIONS = {
     leave_game_title:      "Oyundan çıkılsın mı?",
     leave_game_text:       "Aktif odadan ayrılıp ana menüye döneceksin.",
     leave_game_confirm:    "Odadan Çık",
+    creating_room_wait:    "Oda kuruluyor... ⏳",
   },
   en: {
     // Auth
@@ -534,7 +535,7 @@ const TRANSLATIONS = {
     lobby_welcome:       "Welcome,",
     mode_passplay:       "Play Together",
     mode_passplay_sub:   "On the same phone",
-    mode_private:        "Private Room",
+    mode_private:        "Create Room",
     mode_private_sub:    "Invite friends via QR or room code",
     mode_random:         "Random Match",
     mode_random_sub:     "Find a partner online and compete with other couples",
@@ -949,6 +950,7 @@ const TRANSLATIONS = {
     leave_game_title:      "Leave the match?",
     leave_game_text:       "You will leave the active room and return to the lobby.",
     leave_game_confirm:    "Leave Room",
+    creating_room_wait:    "Creating room... ⏳",
   },
   ar: {
     // Auth
@@ -1423,6 +1425,7 @@ const TRANSLATIONS = {
     leave_game_title:      "مغادرة المباراة؟",
     leave_game_text:       "ستغادر الغرفة الحالية وتعود إلى القائمة الرئيسية.",
     leave_game_confirm:    "مغادرة",
+    creating_room_wait:    "جاري إنشاء الغرفة... ⏳",
   }
 };
 
