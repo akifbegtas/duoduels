@@ -1252,7 +1252,7 @@ io.on("connection", (socket) => {
   });
 
   // --- ODAYA KATILMA ---
-  onSafe(socket, "joinRoom", (rawData) => {
+  onSafe(socket, "joinRoom", (rawData, ack) => {
     const data = rawData && typeof rawData === "object" ? rawData : {};
     const cleanRoomId =
       typeof data.roomId === "string" ? data.roomId.toUpperCase().trim() : "";
@@ -1263,6 +1263,9 @@ io.on("connection", (socket) => {
     const room = getValidRoom(cleanRoomId);
     if (!room) {
       socket.emit("gameError", serverT("room_not_found", socket.lang));
+      if (typeof ack === "function") {
+        try { ack({ ok: false, error: "room_not_found" }); } catch (e) {}
+      }
       return;
     }
 
@@ -1290,6 +1293,9 @@ io.on("connection", (socket) => {
       emitLobbyUpdate(cleanRoomId);
       if (room.gameStatus === "playing") {
         sendRoomStateSync(room, socket, pid);
+      }
+      if (typeof ack === "function") {
+        try { ack({ ok: true, roomId: cleanRoomId }); } catch (e) {}
       }
       return;
     }
@@ -1340,6 +1346,9 @@ io.on("connection", (socket) => {
     // Oyun devam ediyorsa yeni katılan izleyiciyi direkt canlı oyun ekranına senkronize et
     if (room.gameStatus === "playing") {
       sendRoomStateSync(room, socket, pid);
+    }
+    if (typeof ack === "function") {
+      try { ack({ ok: true, roomId: cleanRoomId }); } catch (e) {}
     }
   });
 
@@ -6618,13 +6627,29 @@ function recordSayiTahminPlayerGuess(room, currentPair, who, pid, str) {
   const safeTarget = targetSecret || randomDigits(dc);
   const targetDigits = safeTarget.split("");
   const guessDigits = str.split("");
-  const digitResults = [];
+  const digitResults = new Array(dc).fill("gray");
+  const remainingTargetCounts = {};
   let greens = 0;
 
+  // 1. Aşama: Doğru yerdeki rakamları (yeşil) işaretle ve kalan hedef rakam frekanslarını say
   for (let i = 0; i < dc; i++) {
-    const isGreen = guessDigits[i] === targetDigits[i];
-    digitResults.push(isGreen);
-    if (isGreen) greens++;
+    if (guessDigits[i] === targetDigits[i]) {
+      digitResults[i] = "green";
+      greens++;
+    } else {
+      const td = targetDigits[i];
+      remainingTargetCounts[td] = (remainingTargetCounts[td] || 0) + 1;
+    }
+  }
+
+  // 2. Aşama: Doğru rakam ama yanlış yer (sarı) kontrolü
+  for (let i = 0; i < dc; i++) {
+    if (digitResults[i] === "green") continue;
+    const gd = guessDigits[i];
+    if (remainingTargetCounts[gd] > 0) {
+      digitResults[i] = "yellow";
+      remainingTargetCounts[gd]--;
+    }
   }
 
   const guesserName = isP1

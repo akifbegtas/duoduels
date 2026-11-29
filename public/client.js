@@ -1238,14 +1238,38 @@ function joinRoom() {
     Swal.fire({ title: t('warning'), text: t('warn_room_code'), icon: 'warning' });
     return;
   }
+  const cleanCode = code.toUpperCase();
   const doJoin = () => {
-    runWhenConnected(() => {
+    const joinBtn = document.getElementById('btn-join');
+    if (joinBtn) joinBtn.disabled = true;
+    let settled = false;
+    const finishJoinBtn = () => {
+      if (settled) return;
+      settled = true;
+      if (joinBtn) joinBtn.disabled = false;
+    };
+    const emitJoin = () => {
+      if (settled && currentRoom === cleanCode) return;
       socket.emit('joinRoom', {
-        roomId: code.toUpperCase(),
+        roomId: cleanCode,
         username: userProfile.username,
         gender: userProfile.gender,
+      }, (ack) => {
+        finishJoinBtn();
+        if (ack && ack.ok && ack.roomId && currentRoom !== ack.roomId) {
+          currentRoom = ack.roomId;
+          sessionStorage.setItem('duoduels_room', ack.roomId);
+          showScreen('waiting');
+          const disp = document.getElementById('displayRoomCode');
+          if (disp) disp.innerText = ack.roomId;
+        }
       });
-    });
+    };
+    runWhenConnected(emitJoin);
+    setTimeout(() => {
+      if (!settled && currentRoom !== cleanCode) runWhenConnected(emitJoin);
+    }, 3200);
+    setTimeout(finishJoinBtn, 7500);
   };
   if (typeof requireProfile === 'function' && !userProfile) {
     requireProfile(doJoin);
@@ -2633,8 +2657,13 @@ function _addGuessToHistory(result, dc) {
 
   let digitBoxes = '';
   for (let i = 0; i < digits.length; i++) {
-    const isGreen = results[i] === true;
-    digitBoxes += `<span class="st-digit-box ${isGreen ? 'st-digit-green' : 'st-digit-gray'}">${escapeHtml(digits[i])}</span>`;
+    const r = results[i];
+    const colorCls = (r === 'green' || r === true)
+      ? 'st-digit-green'
+      : r === 'yellow'
+        ? 'st-digit-yellow'
+        : 'st-digit-gray';
+    digitBoxes += `<span class="st-digit-box ${colorCls}">${escapeHtml(digits[i])}</span>`;
   }
 
   div.innerHTML = `

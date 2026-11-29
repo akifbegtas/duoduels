@@ -301,6 +301,12 @@ span svg {
   background: var(--theme-secondary);
 }
 
+.orb-3,
+.orb-4,
+.noise-overlay {
+  display: none;
+}
+
 body.bg-motion-paused .floating-orbs .orb {
   animation-play-state: paused !important;
 }
@@ -3308,6 +3314,75 @@ html[dir="rtl"] .premium-select {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+
+.imposter-answers h4 {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 4px 0;
+}
+
+.imposter-submitted-item,
+.imposter-answer-item {
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.imposter-answer-item {
+  border-radius: var(--radius-sm);
+  background: rgba(129, 140, 248, 0.14);
+  border-color: rgba(129, 140, 248, 0.38);
+}
+
+.pic-guess-wrong {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28) !important;
+  animation: nudgeShakeAnim 0.34s ease-in-out;
+}
+
+.letter-spinning {
+  opacity: 0.86;
+  transform: scale(0.95);
+}
+
+.st-phase-label,
+.st-target-label {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.st-wait-text,
+.st-waiting-spinner {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bb-input {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.22rem !important;
+  font-weight: 700 !important;
+}
+
+.log-item.log-neutral {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .imposter-vote-area {
